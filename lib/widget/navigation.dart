@@ -1,5 +1,7 @@
 import 'package:admin/config/config.dart';
+import 'package:admin/config/store.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -7,7 +9,7 @@ Widget PhoneTabBar() {
   return Row(
     crossAxisAlignment: .stretch,
     children: [
-      for (final item in TabList)
+      for (final item in tabList)
         Expanded(
           child: Builder(
             builder: (context) {
@@ -17,7 +19,7 @@ Widget PhoneTabBar() {
               return ShadIconButton.ghost(
                 hoverBackgroundColor: const Color(0x00000000),
                 hoverForegroundColor: theme.colorScheme.foreground,
-                onPressed: () => context.go(item.link),
+                onPressed: () => GoRouter.of(context).go(item.link),
                 icon: Icon(
                   item.icon,
                   color: isActive
@@ -39,43 +41,50 @@ class HeaderNav extends StatefulWidget {
 
 class _HeaderNav extends State<HeaderNav> {
   bool isBig = false;
-  int selectIndex = 0;
+  int selectIndex = 2;
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final item in HeadNavList.asMap().entries)
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectIndex = item.key;
-                  context.go(item.value.link);
-                });
-              },
-              child: Container(
-                color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
-                height: double.infinity,
-                width: 80,
-                alignment: Alignment.center,
-                child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 100),
-                  style: TextStyle(
-                    fontSize: selectIndex == item.key ? 22 : 18,
-                    color: selectIndex == item.key
-                        ? theme.colorScheme.foreground
-                        : theme.colorScheme.mutedForeground,
-                  ),
-                  child: Text(item.value.name, textAlign: TextAlign.center),
+      child: _NavButton()
+    );
+  }
+}
+
+class _NavButton extends ConsumerWidget {
+  const _NavButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentTab = ref.watch(TabLinkProvider);
+    final theme = ShadTheme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final item in headNavList)
+          GestureDetector(
+            onTap: () {
+                ref.read(TabLinkProvider.notifier).changeTabLink(item.link);
+            },
+            child: Container(
+              color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
+              height: double.infinity,
+              width: 80,
+              alignment: Alignment.center,
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 100),
+                style: TextStyle(
+                  fontSize: currentTab == item.link ? 22 : 18,
+                  color: currentTab == item.link
+                      ? theme.colorScheme.foreground
+                      : theme.colorScheme.mutedForeground,
                 ),
+                child: Text(item.name, textAlign: TextAlign.center),
               ),
             ),
-        ],
-      ),
+          )
+      ],
     );
   }
 }
@@ -108,7 +117,7 @@ Widget LeftNav() {
           );
         }
       ),
-      for (final item in TabList)
+      for (final item in tabList)
         Builder(
           builder: (context) {
             final theme = ShadTheme.of(context);

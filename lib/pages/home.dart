@@ -1,11 +1,12 @@
+import 'package:admin/config/config.dart';
+import 'package:admin/config/store.dart';
 import 'package:admin/widget/navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class HomePage extends StatelessWidget {
-  final Widget? child;
-
-  const HomePage({super.key, this.child});
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +26,51 @@ class HomePage extends StatelessWidget {
             id: 1,
             defaultSize: .9,
             maxSize: .9,
-            child: child ?? Text('home page'),
+            child: AnimationComponent(),
           ),
       ]
     );
   }
+}
+
+class AnimationComponent extends StatefulWidget {
+  const AnimationComponent({super.key});
+
+  @override
+  State<AnimationComponent> createState() => _AnimationComponent();
+}
+
+class _AnimationComponent extends State<AnimationComponent> {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          reverseDuration: const Duration(milliseconds: 300),
+          transitionBuilder: (child, animation) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+          child: _buildPage(),
+        )
+      ],
+    );
+  }
+}
+
+class _buildPage extends ConsumerWidget {
+  const _buildPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final navText = ref.watch(TabLinkProvider);
+    return getNavPage(navText);
+  }
+}
+
+Widget getNavPage(String link) {
+  final navItem = headNavList.firstWhere(
+    (item) => item.link == link,
+    orElse: () => notFoundPage,
+  );
+  return navItem.sourceBuilder;
 }
