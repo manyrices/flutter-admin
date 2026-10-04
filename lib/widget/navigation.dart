@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-Widget PhoneTabBar() {
+Widget phoneTabBar() {
   return Row(
     crossAxisAlignment: .stretch,
     children: [
@@ -35,6 +35,8 @@ Widget PhoneTabBar() {
 }
 
 class HeaderNav extends StatefulWidget {
+  const HeaderNav({super.key});
+
   @override
   State<HeaderNav> createState() => _HeaderNav();
 }
@@ -53,7 +55,7 @@ class _HeaderNav extends State<HeaderNav> {
 }
 
 class _NavButton extends ConsumerWidget {
-  const _NavButton({super.key});
+  // const _NavButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -89,7 +91,7 @@ class _NavButton extends ConsumerWidget {
   }
 }
 
-Widget LeftNav() {
+Widget leftNav() {
   return Column(
     crossAxisAlignment: .stretch,
     children: [

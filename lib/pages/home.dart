@@ -33,33 +33,44 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class AnimationComponent extends StatefulWidget {
+
+
+class AnimationComponent extends ConsumerStatefulWidget {
   const AnimationComponent({super.key});
 
   @override
-  State<AnimationComponent> createState() => _AnimationComponent();
+  ConsumerState<AnimationComponent> createState() => _AnimationComponent();
 }
 
-class _AnimationComponent extends State<AnimationComponent> {
+class _AnimationComponent extends ConsumerState<AnimationComponent> {
   @override
   Widget build(BuildContext context) {
+    final currentLink = ref.watch(TabLinkProvider);
     return Row(
       children: [
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           reverseDuration: const Duration(milliseconds: 300),
           transitionBuilder: (child, animation) {
-            return FadeTransition(opacity: animation, child: child);
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            );
           },
-          child: _buildPage(),
+          child: _BuildPage(
+            key: ValueKey(currentLink),
+          ),
         )
       ],
     );
   }
 }
 
-class _buildPage extends ConsumerWidget {
-  const _buildPage({super.key});
+class _BuildPage extends ConsumerWidget {
+  const _BuildPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navText = ref.watch(TabLinkProvider);

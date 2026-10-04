@@ -38,7 +38,6 @@ class LargeLayout extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
     return ShadResizablePanelGroup(
         dividerColor: const Color.fromARGB(00, 00, 00, 00),
         children: [
@@ -46,7 +45,7 @@ class LargeLayout extends StatelessWidget {
             id: 0,
             defaultSize: .1,
             minSize: .1,
-            child: LeftNav(),
+            child: leftNav(),
           ),
           ShadResizablePanel(
             id: 1,
@@ -76,7 +75,7 @@ class PhoneLayout extends StatelessWidget {
             id: 1,
             defaultSize: 0.1,
             minSize: 0.1,
-            child: Center(child: PhoneTabBar()),
+            child: Center(child: phoneTabBar()),
           ),
         ],
       );
