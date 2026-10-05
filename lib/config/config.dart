@@ -25,30 +25,10 @@ class NavInfo {
 }
 
 List<NavInfo> tabList = [
-  NavInfo(
-    name: "首页",
-    icon: LucideIcons.home,
-    link: '/',
-    sourceBuilder: HomePage(),
-  ),
-  NavInfo(
-    name: "消息",
-    icon: LucideIcons.messageCircleMore,
-    link: '/message',
-    sourceBuilder: MessagePage(),
-  ),
-  NavInfo(
-    name: "购物车",
-    icon: LucideIcons.shoppingCart,
-    link: '/shoppingCart',
-    sourceBuilder: ShoppingCartPage(),
-  ),
-  NavInfo(
-    name: "我的",
-    icon: LucideIcons.userRound,
-    link: '/user',
-    sourceBuilder: UserPage(),
-  ),
+  NavInfo( name: "首页", icon: LucideIcons.home, link: '/', sourceBuilder: HomePage(),),
+  NavInfo( name: "消息", icon: LucideIcons.messageCircleMore, link: '/message', sourceBuilder: MessagePage(), ),
+  NavInfo( name: "购物车", icon: LucideIcons.shoppingCart, link: '/shoppingCart', sourceBuilder: ShoppingCartPage(), ),
+  NavInfo( name: "我的", icon: LucideIcons.userRound, link: '/user', sourceBuilder: UserPage(), ),
 ];
 
 List<NavInfo> headNavList = [

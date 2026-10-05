@@ -1,9 +1,8 @@
 import 'package:admin/config/config.dart';
-import 'package:admin/config/store.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 
 Widget phoneTabBar() {
   return Row(
@@ -34,59 +33,69 @@ Widget phoneTabBar() {
   );
 }
 
-class HeaderNav extends StatefulWidget {
-  const HeaderNav({super.key});
+class HeaderNav extends StatelessWidget {
+  const HeaderNav({super.key, required this.controller, required this.pageIndex});
 
+  final CarouselSliderController controller;
+  final ValueNotifier<int> pageIndex;
   @override
-  State<HeaderNav> createState() => _HeaderNav();
+  Widget build(BuildContext context) {
+    return HeaderButton(controller: controller, pageIndex: pageIndex);
+  }
 }
 
-class _HeaderNav extends State<HeaderNav> {
-  bool isBig = false;
-  int selectIndex = 2;
+class HeaderButton extends StatefulWidget {
+  const HeaderButton({
+    super.key,
+    required this.controller,
+    required this.pageIndex,
+  });
+
+  final ValueNotifier<int> pageIndex;
+  final CarouselSliderController controller;
+  @override
+  State<HeaderButton> createState() => _HeaderButton();
+}
+
+class _HeaderButton extends State<HeaderButton> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      child: _NavButton()
-    );
-  }
-}
-
-class _NavButton extends ConsumerWidget {
-  // const _NavButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentTab = ref.watch(TabLinkProvider);
-    final theme = ShadTheme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final item in headNavList)
-          GestureDetector(
-            onTap: () {
-                ref.read(TabLinkProvider.notifier).changeTabLink(item.link);
-            },
-            child: Container(
-              color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
-              height: double.infinity,
-              width: 80,
-              alignment: Alignment.center,
-              child: AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 100),
-                style: TextStyle(
-                  fontSize: currentTab == item.link ? 22 : 18,
-                  color: currentTab == item.link
-                      ? theme.colorScheme.foreground
-                      : theme.colorScheme.mutedForeground,
-                ),
-                child: Text(item.name, textAlign: TextAlign.center),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final item in headNavList.asMap().entries)
+            GestureDetector(
+              onTap: () {
+                widget.controller.jumpToPage(item.key);
+                widget.pageIndex.value = item.key;
+              },
+              child: ValueListenableBuilder<int>(
+                valueListenable: widget.pageIndex,
+                builder: (context, value, child) {
+                  return Container(
+                    color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
+                    height: double.infinity,
+                    width: 80,
+                    alignment: Alignment.center,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 100),
+                      style: TextStyle(
+                        fontSize: value == item.key ? 22 : 18,
+                        color: value == item.key
+                            ? ShadTheme.of(context).colorScheme.foreground
+                            : ShadTheme.of(context).colorScheme.mutedForeground,
+                      ),
+                      child: Text(item.value.name, textAlign: TextAlign.center),
+                    ),
+                  );
+                },
               ),
             ),
-          )
-      ],
+        ],
+      ),
     );
   }
 }
@@ -113,11 +122,11 @@ Widget leftNav() {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Flexible(child: Text('Flutter Center'))
+                Flexible(child: Text('Flutter Center')),
               ],
             ),
           );
-        }
+        },
       ),
       for (final item in tabList)
         Builder(

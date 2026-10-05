@@ -12,6 +12,7 @@ dependencies:
   flutter_riverpod: ^3.4.3
   go_router: ^18.0.2
   shadcn_ui: ^0.57.1
+  carousel_slider: ^5.1.2
 
 dev_dependencies:
   flutter_test:
