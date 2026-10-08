@@ -43,8 +43,8 @@ class LargeLayout extends StatelessWidget {
         children: [
           ShadResizablePanel(
             id: 0,
-            defaultSize: .1,
-            minSize: .1,
+            defaultSize: .07,
+            minSize: .07,
             child: leftNav(),
           ),
           ShadResizablePanel(

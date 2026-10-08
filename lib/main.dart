@@ -1,8 +1,10 @@
 import 'package:admin/config/routes.dart';
+import 'package:admin/config/storage.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-void main() {
+void main() async {
+  await AppStorage.init();
   runApp(const MainApp());
 }
 

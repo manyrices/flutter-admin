@@ -1,21 +1,22 @@
 import 'package:admin/config/config.dart';
 import 'package:admin/widget/navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 
 
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
   
   @override
-  Widget build(BuildContext context) {
-    final ValueNotifier<int> pageIndex = ValueNotifier(0);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ValueNotifier<int> pageIndex = DefaultPage.getIndex();
 
     final controller = CarouselSliderController();
     return ShadResizablePanelGroup(
       axis: Axis.vertical,
-      dividerColor: const Color.fromARGB(00, 00, 00, 00),
+      dividerColor: Colors.transparent,
       children: [
         ShadResizablePanel(
           id: 0,
@@ -54,6 +55,7 @@ class PageCarousel extends StatelessWidget {
         // aspectRatio: 16/9, // 保持宽高比
         enableInfiniteScroll: true,
         scrollDirection: Axis.horizontal,
+        initialPage: pageIndex.value,
         onPageChanged:(index, reason) {
           pageIndex.value = index;
         },

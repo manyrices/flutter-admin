@@ -5,7 +5,7 @@ class FollowPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: Colors.blue,
-      child: Text('follow page'),
+      child: Text('follow1 page'),
     );
   }
 }
