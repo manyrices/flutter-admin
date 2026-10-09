@@ -11,6 +11,7 @@ class ContextMenuEntry {
     this.onPressed,
     this.enabled = true,
     this.children = const [],
+    this.selectedBackgroundColor
   });
 
   /// 菜单文案。
@@ -30,6 +31,8 @@ class ContextMenuEntry {
   final List<ContextMenuEntry> children;
 
   bool get hasChildren => children.isNotEmpty;
+
+  final Color? selectedBackgroundColor;
 }
 
 /// 独立的多级菜单组件。
@@ -108,7 +111,7 @@ class _ContextMenuEntryItem extends StatelessWidget {
       anchor: _anchor,
       enabled: entry.enabled,
       leading: entry.icon == null ? null : Icon(entry.icon, size: 16),
-      selectedBackgroundColor: entry.trailing != null ? Colors.transparent: ShadTheme.of(context).colorScheme.secondary,
+      selectedBackgroundColor: entry.selectedBackgroundColor ?? ShadTheme.of(context).colorScheme.secondary,
       trailing: entry.hasChildren
           ? const Icon(LucideIcons.chevronRight, size: 16)
           : entry.trailing,

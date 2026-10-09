@@ -49,6 +49,7 @@ class BoltMenu extends StatelessWidget {
       entries: [
          ContextMenuEntry(
           label: '主题设置',
+          selectedBackgroundColor: const Color.from(alpha: 0, red: 0, green: 0, blue: 0),
           trailing: Row(
             children: [
               ShadIconButton.ghost(
@@ -68,12 +69,18 @@ class BoltMenu extends StatelessWidget {
             for (final item in headNavList.asMap().entries)
               ContextMenuEntry(
                 label: '${item.value.name}频道',
+                onPressed: () {
+                  if (item.key != DefaultPageStorage.getIndex().value) {
+                    DefaultPageStorage.setIndex(item.key);
+                    popoverController.hide();
+                  }
+                },
                 trailing: ShadCheckbox(
-                  value: item.key == DefaultPage.getIndex().value,
-                  enabled: item.key != DefaultPage.getIndex().value,
+                  value: item.key == DefaultPageStorage.getIndex().value,
+                  enabled: item.key != DefaultPageStorage.getIndex().value,
                   onChanged: (v) {
                     if (v == true) {
-                      DefaultPage.setIndex(item.key);
+                      DefaultPageStorage.setIndex(item.key);
                       popoverController.hide();
                     }
                   },

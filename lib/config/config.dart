@@ -39,7 +39,7 @@ List<NavInfo> headNavList = [
   NavInfo(name: '推荐', link: '/recommend', sourceBuilder: RecommendPage()),
 ];
 
-class DefaultPage {
+class DefaultPageStorage {
   static ValueNotifier<int> getIndex() {
     final index = AppStorage.getInt('defaultPageIndex') ?? headNavList.length - 1;
     return ValueNotifier(index);

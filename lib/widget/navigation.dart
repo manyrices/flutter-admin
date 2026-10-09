@@ -1,9 +1,10 @@
 import 'package:admin/config/config.dart';
+import 'package:admin/config/store.dart';
 import 'package:admin/widget/popover.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 
 Widget phoneTabBar() {
   return Row(
@@ -34,37 +35,23 @@ Widget phoneTabBar() {
   );
 }
 
-class HeaderNav extends StatelessWidget {
-  const HeaderNav({
-    super.key,
-    required this.controller,
-    required this.pageIndex,
-  });
+class HeaderNav extends ConsumerWidget {
+  const HeaderNav({super.key});
 
-  final CarouselSliderController controller;
-  final ValueNotifier<int> pageIndex;
   @override
-  Widget build(BuildContext context) {
-    return HeaderButton(controller: controller, pageIndex: pageIndex);
+  Widget build(BuildContext context, WidgetRef ref) {
+    return const HeaderButton();
   }
 }
 
-class HeaderButton extends StatefulWidget {
-  const HeaderButton({
-    super.key,
-    required this.controller,
-    required this.pageIndex,
-  });
+class HeaderButton extends ConsumerWidget {
+  const HeaderButton({super.key});
 
-  final ValueNotifier<int> pageIndex;
-  final CarouselSliderController controller;
   @override
-  State<HeaderButton> createState() => _HeaderButton();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(carouselControllerProvider);
+    final pageIndex = ref.watch(pageIndexProvider);
 
-class _HeaderButton extends State<HeaderButton> {
-  @override
-  Widget build(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
@@ -74,29 +61,24 @@ class _HeaderButton extends State<HeaderButton> {
           for (final item in headNavList.asMap().entries)
             GestureDetector(
               onTap: () {
-                widget.controller.jumpToPage(item.key);
-                widget.pageIndex.value = item.key;
+                controller.jumpToPage(item.key);
+                ref.read(pageIndexProvider.notifier).setIndex(item.key);
               },
-              child: ValueListenableBuilder<int>(
-                valueListenable: widget.pageIndex,
-                builder: (context, value, child) {
-                  return Container(
-                    color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
-                    height: double.infinity,
-                    width: 80,
-                    alignment: Alignment.center,
-                    child: AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 100),
-                      style: TextStyle(
-                        fontSize: value == item.key ? 22 : 18,
-                        color: value == item.key
-                            ? ShadTheme.of(context).colorScheme.foreground
-                            : ShadTheme.of(context).colorScheme.mutedForeground,
-                      ),
-                      child: Text(item.value.name, textAlign: TextAlign.center),
-                    ),
-                  );
-                },
+              child: Container(
+                color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
+                height: double.infinity,
+                width: 80,
+                alignment: Alignment.center,
+                child: AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 100),
+                  style: TextStyle(
+                    fontSize: pageIndex == item.key ? 22 : 18,
+                    color: pageIndex == item.key
+                        ? ShadTheme.of(context).colorScheme.foreground
+                        : ShadTheme.of(context).colorScheme.mutedForeground,
+                  ),
+                  child: Text(item.value.name, textAlign: TextAlign.center),
+                ),
               ),
             ),
         ],
