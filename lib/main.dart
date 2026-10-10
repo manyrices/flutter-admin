@@ -1,6 +1,7 @@
 import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
-import 'package:flutter/widgets.dart';
+import 'package:admin/config/store.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 void main() async {
@@ -14,9 +15,21 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      child: ShadApp.router(
-        title: 'Chit Admin',
-        routerConfig: appRouter,
+      child: Consumer(
+        builder: (context, ref, child) {
+          final mode = ref.watch(themeModeProvider);
+          return ShadApp.router(
+            title: 'Chit Admin',
+            themeMode: mode,
+            darkTheme: ShadThemeData(
+              brightness: Brightness.dark,
+              colorScheme: const ShadSlateColorScheme.dark(
+                background: Color.fromARGB(255, 25, 27, 36)
+              ),
+            ),
+            routerConfig: appRouter,
+          );
+        }
       ),
     );
   }

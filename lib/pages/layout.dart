@@ -15,10 +15,10 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage("assets/bg.png"),
-          fit: BoxFit.cover,
-        ),
+        // image: DecorationImage(
+        //   image: AssetImage("assets/bg.png"),
+        //   fit: BoxFit.cover,
+        // ),
       ),
       child: ShadResponsiveBuilder(
         builder: (context, breakpoint) {

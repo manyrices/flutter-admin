@@ -124,7 +124,7 @@ Widget leftNav() {
               LeftBtn(constraints: constraints),
             ],
           ),
-          BoltPopover(),
+          bottomNav(constraints),
         ],
       );
     },
@@ -161,9 +161,9 @@ class LeftBtn extends StatelessWidget {
 }
 
 const bottomList = [
-  LucideIcons.bolt,
-  LucideIcons.layoutDashboard,
-  LucideIcons.circleQuestionMark,
+  BoltPopover(),
+  DashboardPopover(),
+  QuestionPopover(),
 ];
 
 Widget bottomNav(BoxConstraints constraints) {
@@ -175,15 +175,10 @@ Widget bottomNav(BoxConstraints constraints) {
           for (final item in bottomList)
             if (constraints.maxWidth < 130)
               Expanded(
-                child: ShadIconButton.ghost(
-                  icon: Icon(item, size: 18),
-                  onPressed: () {
-                    
-                  },
-                ),
+                child: item
               )
             else
-              ShadIconButton.ghost(icon: Icon(item, size: 18), onPressed: () {}),
+              item
         ],
       );
     }

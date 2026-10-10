@@ -1,6 +1,8 @@
 import 'package:admin/config/config.dart';
+import 'package:admin/config/store.dart';
 import 'package:admin/widget/contextMenu.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class NavPopover extends StatefulWidget {
@@ -47,20 +49,34 @@ class BoltMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return ContextMenu(
       entries: [
-         ContextMenuEntry(
+        ContextMenuEntry(
           label: '主题设置',
-          selectedBackgroundColor: const Color.from(alpha: 0, red: 0, green: 0, blue: 0),
-          trailing: Row(
-            children: [
-              ShadIconButton.ghost(
-                icon: const Icon(LucideIcons.sun),
-                onPressed: () => print('Outline'),
-              ),
-              ShadIconButton.ghost(
-                icon: const Icon(LucideIcons.moon),
-                onPressed: () => print('Outline'),
-              ),
-            ],
+          selectedBackgroundColor: Colors.transparent,
+          trailing: Consumer(
+            builder: (context, ref, _) {
+              final mode = ref.watch(themeModeProvider);
+              final colorTheme = ShadTheme.of(context).colorScheme;
+              return Row(
+                children: [
+                  ShadIconButton.ghost(
+                    icon: const Icon(LucideIcons.sun, size: 18,),
+                    backgroundColor: mode == ThemeMode.light ? colorTheme.border: null,
+                    onPressed: () {
+                      if (mode == ThemeMode.light) return;
+                      ref.read(themeModeProvider.notifier).state = ThemeMode.light;
+                    },
+                  ),
+                  ShadIconButton.ghost(
+                    icon: const Icon(LucideIcons.moon, size: 18,),
+                    backgroundColor: mode == ThemeMode.dark ? colorTheme.border: null,
+                    onPressed: () {
+                      if (mode == ThemeMode.dark) return;
+                      ref.read(themeModeProvider.notifier).state = ThemeMode.dark;
+                    },
+                  ),
+                ],
+              );
+            }
           ),
         ),
         ContextMenuEntry(
@@ -102,6 +118,58 @@ class BoltPopover extends StatelessWidget {
     return NavPopover(
       contextMenu: menu,
       iconData: LucideIcons.bolt,
+      popoverController: popoverController,
+    );
+  }
+}
+
+class DashboardPopover extends StatelessWidget {
+  const DashboardPopover({super.key,});
+  @override
+  Widget build(BuildContext context) {
+    final popoverController = ShadPopoverController();
+    return NavPopover(
+      contextMenu: ContextMenu(
+        entries: [
+          ContextMenuEntry(
+            label: '关于我们',
+            onPressed: () => popoverController.hide(),
+          ),
+          ContextMenuEntry(
+            label: '创作服务',
+            onPressed: () => popoverController.hide(),
+          ),
+          ContextMenuEntry(
+            label: '开放平台',
+            onPressed: () => popoverController.hide(),
+          ),
+        ],
+      ),
+      iconData: LucideIcons.layoutDashboard,
+      popoverController: popoverController,
+    );
+  }
+}
+
+class QuestionPopover extends StatelessWidget {
+  const QuestionPopover({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final popoverController = ShadPopoverController();
+    return NavPopover(
+      contextMenu: ContextMenu(
+        entries: [
+          ContextMenuEntry(
+            label: '常见问题',
+            onPressed: () => popoverController.hide(),
+          ),
+          ContextMenuEntry(
+            label: '我的客服',
+            onPressed: () => popoverController.hide(),
+          ),
+        ],
+      ),
+      iconData: LucideIcons.circleQuestionMark,
       popoverController: popoverController,
     );
   }

@@ -1,7 +1,8 @@
 import 'package:admin/config/config.dart';
-import 'package:admin/config/storage.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// 首页轮播控制器。全局单例，页面重建、布局切换时不会丢
 final carouselControllerProvider = Provider<CarouselSliderController>(
@@ -24,3 +25,7 @@ class PageIndexNotifier extends Notifier<int> {
     // AppStorage.setInt(_storageKey, index);
   }
 }
+// 主题切换
+final themeModeProvider = StateProvider<ThemeMode> (
+  (ref) => ThemeMode.system
+);
