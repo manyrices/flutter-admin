@@ -1,6 +1,7 @@
 import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
 import 'package:admin/config/store.dart';
+import 'package:admin/config/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -21,11 +22,19 @@ class MainApp extends StatelessWidget {
           return ShadApp.router(
             title: 'Chit Admin',
             themeMode: mode,
+            theme: ShadThemeData(
+              brightness: Brightness.light,
+              colorScheme: const ShadSlateColorScheme.light(),
+            ),
             darkTheme: ShadThemeData(
               brightness: Brightness.dark,
               colorScheme: const ShadSlateColorScheme.dark(
                 background: Color.fromARGB(255, 25, 27, 36)
               ),
+            ),
+            // ShadThemeData 放不下自定义颜色，这里把 BannerTheme 挂到 Material 主题上
+            materialThemeBuilder: (context, theme) => theme.copyWith(
+              extensions: [BannerTheme.forBrightness(theme.brightness)],
             ),
             routerConfig: appRouter,
           );
