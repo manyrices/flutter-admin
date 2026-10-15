@@ -62,22 +62,16 @@ class PhoneLayout extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    return ShadResizablePanelGroup(
-        axis: Axis.vertical,
-        children: [
-          ShadResizablePanel(
-            id: 0,
-            defaultSize: 0.9,
-            minSize: 0.1,
-            child: child,
-          ),
-          ShadResizablePanel(
-            id: 1,
-            defaultSize: 0.1,
-            minSize: 0.1,
-            child: Center(child: phoneTabBar()),
-          ),
-        ],
-      );
-  }
+  return Column(
+    children: [
+      // child,
+      Expanded(child: child),
+      SizedBox(
+        height: 60,
+        child: phoneTabBar(),
+      )
+      
+    ],
+  );
+}
 }

@@ -1,0 +1,182 @@
+import 'package:admin/config/storage.dart';
+import 'package:admin/widget/message.dart';
+import 'package:dio/dio.dart';
+
+/// 统一响应结构。后端返回 { code, message, data } 时在此拆包
+class ApiResult<T> {
+  ApiResult({required this.code, required this.message, this.data});
+
+  final int code;
+  final String message;
+  final T? data;
+
+  bool get success => code == 0 || code == 200;
+}
+
+/// 业务异常，code 为后端业务码或 HTTP 状态码
+class ApiException implements Exception {
+  ApiException(this.code, this.message);
+
+  final int code;
+  final String message;
+
+  @override
+  String toString() => 'ApiException($code): $message';
+}
+
+/// 全局 HTTP 客户端。用法：Fetch.get('/user/info')
+class Fetch {
+  Fetch._();
+
+  static const String baseUrl = 'http://localhost';
+
+  static final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+      sendTimeout: const Duration(seconds: 10),
+      responseType: ResponseType.json,
+    ),
+  )..interceptors.addAll([
+      _AuthInterceptor(),
+      // LogInterceptor(requestBody: true, responseBody: true),
+    ]);
+
+  /// 原始 Dio 实例，需要流、下载等特殊场景时使用
+  static Dio get raw => _dio;
+
+  static Future<T?> get<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    Options? options,
+    bool silent = false,
+  }) =>
+      _request<T>(() => _dio.get(path, queryParameters: query, options: options),
+          silent: silent);
+
+  static Future<T?> post<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? query,
+    Options? options,
+    bool silent = false,
+  }) =>
+      _request<T>(() => _dio.post(path, data: data, queryParameters: query, options: options),
+          silent: silent);
+
+  static Future<T?> put<T>(
+    String path, {
+    dynamic data,
+    Options? options,
+    bool silent = false,
+  }) =>
+      _request<T>(() => _dio.put(path, data: data, options: options),
+          silent: silent);
+
+  static Future<T?> delete<T>(
+    String path, {
+    dynamic data,
+    Options? options,
+    bool silent = false,
+  }) =>
+      _request<T>(() => _dio.delete(path, data: data, options: options),
+          silent: silent);
+
+  static Future<T?> _request<T>(
+    Future<Response> Function() call, {
+    bool silent = false,
+  }) async {
+    try {
+      final res = await call();
+      final result = _unwrap<T>(res.data);
+      if (!result.success) {
+        throw ApiException(result.code, result.message);
+      }
+      return result.data;
+    } on ApiException catch (e) {
+      if (!silent) Message.error(e.message);
+      rethrow;
+    } on DioException catch (e) {
+      final apiError = _toApiException(e);
+      if (!silent) Message.error(apiError.message);
+      throw apiError;
+    }
+  }
+
+  /// 拆包后端统一结构；若返回的不是该结构，则原样作为 data 返回
+  static ApiResult<T> _unwrap<T>(dynamic body) {
+    if (body is Map<String, dynamic> && body.containsKey('code')) {
+      return ApiResult<T>(
+        code: body['code'] is int ? body['code'] as int : -1,
+        message: body['message']?.toString() ?? '',
+        data: body['data'] as T?,
+      );
+    }
+    return ApiResult<T>(code: 200, message: 'ok', data: body as T?);
+  }
+
+  static ApiException _toApiException(DioException e) {
+    // 拦截器里主动 reject 的业务异常原样抛出
+    final err = e.error;
+    if (err is ApiException) return err;
+
+    final status = e.response?.statusCode ?? -1;
+    final message = switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout =>
+        '网络超时，请稍后重试',
+      DioExceptionType.connectionError => '网络连接失败，请检查网络',
+      DioExceptionType.cancel => '请求已取消',
+      _ => '请求失败($status)',
+    };
+    return ApiException(status, message);
+  }
+}
+
+/// 请求拦截器：自动携带 token；401 时清登录态
+class _AuthInterceptor extends Interceptor {
+  static const _tokenKey = 'token';
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = AppStorage.getString(_tokenKey);
+    if (token != null && token.isNotEmpty) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final body = response.data;
+    // 业务码非成功时直接走错误分支，由 Fetch._request 统一抛出
+    if (body is Map<String, dynamic> &&
+        body.containsKey('code') &&
+        body['code'] != 0 &&
+        body['code'] != 200) {
+      handler.reject(
+        DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          error: ApiException(
+            body['code'] is int ? body['code'] as int : -1,
+            body['message']?.toString() ?? '业务错误',
+          ),
+        ),
+      );
+      return;
+    }
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    if (err.response?.statusCode == 401) {
+      // 登录失效：清除 token，此处可再补充跳转登录页的逻辑
+      AppStorage.remove(_tokenKey);
+    }
+    handler.next(err);
+  }
+}

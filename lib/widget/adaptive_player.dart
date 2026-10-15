@@ -43,21 +43,19 @@ class _AdaptivePlayerState extends State<AdaptivePlayer> {
 
   @override
   Widget build(BuildContext context) {
-    Widget player = LayoutBuilder(
+    return LayoutBuilder(
       builder: (context, constraints) {
         // 让播放器外框比例始终等于父容器的实际比例，
-        // 窗口缩放时外框填满容器，视频在内部按 fit 自适应
+        // 窗口缩放时外框填满容器，视频在内部按 fit 自适应。
+        // 注意：必须在 build 期间同步设置——setOverriddenAspectRatio 不会触发
+        // 播放器子树重建，若放到 post-frame 回调里，新比例要等下一次重建
+        // （如点击播放）才生效。同步设置后，本帧构建 BetterPlayer 子树时即生效。
         final ratio = constraints.maxWidth / constraints.maxHeight;
         if (ratio.isFinite && ratio > 0) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              _controller.setOverriddenAspectRatio(ratio);
-            }
-          });
+          _controller.setOverriddenAspectRatio(ratio);
         }
         return BetterPlayer(controller: _controller);
       },
     );
-    return player;
   }
 }

@@ -8,7 +8,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 Widget phoneTabBar() {
   return Row(
-    crossAxisAlignment: .stretch,
+    // crossAxisAlignment: .stretch,
     children: [
       for (final item in tabList)
         Expanded(
@@ -57,27 +57,31 @@ class HeaderButton extends ConsumerWidget {
       physics: const BouncingScrollPhysics(),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: .end,
         children: [
           for (final item in headNavList.asMap().entries)
-            GestureDetector(
-              onTap: () {
-                controller.jumpToPage(item.key);
-                ref.read(pageIndexProvider.notifier).setIndex(item.key);
-              },
-              child: Container(
-                color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
-                height: double.infinity,
-                width: 80,
-                alignment: Alignment.center,
-                child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 100),
-                  style: TextStyle(
-                    fontSize: pageIndex == item.key ? 22 : 18,
-                    color: pageIndex == item.key
-                        ? ShadTheme.of(context).colorScheme.foreground
-                        : ShadTheme.of(context).colorScheme.mutedForeground,
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () {
+                  controller.jumpToPage(item.key);
+                  ref.read(pageIndexProvider.notifier).setIndex(item.key);
+                },
+                child: Container(
+                  color: const Color(0x00000000), //设置背景颜色，不然导致点击穿透，没有效果
+                  height: double.infinity,
+                  width: 80,
+                  alignment: Alignment.center,
+                  child: AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 100),
+                    style: TextStyle(
+                      fontSize: pageIndex == item.key ? 24 : 20,
+                      color: pageIndex == item.key
+                          ? ShadTheme.of(context).colorScheme.foreground
+                          : ShadTheme.of(context).colorScheme.mutedForeground,
+                    ),
+                    child: Text(item.value.name, textAlign: TextAlign.center),
                   ),
-                  child: Text(item.value.name, textAlign: TextAlign.center),
                 ),
               ),
             ),

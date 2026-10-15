@@ -3,31 +3,24 @@ import 'package:admin/config/store.dart';
 import 'package:admin/widget/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ShadResizablePanelGroup(
-      axis: Axis.vertical,
-      dividerColor: Colors.transparent,
+    return Column(
       children: [
-        ShadResizablePanel(
-          id: 0,
-          defaultSize: .1,
-          minSize: .1,
-          maxSize: .1,
-          child: const HeaderNav(),
+        SizedBox(height: 60, child: HeaderNav()),
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.only(left: 20, right: 20),
+            child: PageCarousel(),
+          ),
         ),
-        ShadResizablePanel(
-          id: 1,
-          defaultSize: .9,
-          maxSize: .9,
-          child: const PageCarousel(),
-        ),
+        HomeFooter()
       ],
     );
   }
@@ -57,6 +50,28 @@ class PageCarousel extends ConsumerWidget {
         },
       ),
       items: headNavList.map((item) => item.sourceBuilder).toList(),
+    );
+  }
+}
+
+class HomeFooter extends StatefulWidget {
+  const HomeFooter({super.key});
+  @override
+  State<HomeFooter> createState() => _HomeFooterState();
+}
+
+class _HomeFooterState extends State<HomeFooter> {
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    return ShadResponsiveBuilder(
+      builder: (context, breakpoint) {
+        if (breakpoint >= ShadTheme.of(context).breakpoints.sm) {
+          return SizedBox(height: 20);
+        } else {
+          return SizedBox(height: 0);
+        }
+      },
     );
   }
 }
