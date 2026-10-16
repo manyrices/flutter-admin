@@ -20,7 +20,7 @@ class HomePage extends StatelessWidget {
             child: PageCarousel(),
           ),
         ),
-        HomeFooter()
+        HomeFooter(),
       ],
     );
   }
@@ -36,20 +36,27 @@ class PageCarousel extends ConsumerWidget {
     // 避免每次翻页都重建 CarouselSlider 的 PageController
     final initialPage = ref.read(pageIndexProvider);
 
-    return CarouselSlider(
-      carouselController: controller,
-      options: CarouselOptions(
-        height: MediaQuery.of(context).size.height,
-        viewportFraction: 1.0, // 每个项目占据整个视口
-        // aspectRatio: 16/9, // 保持宽高比
-        enableInfiniteScroll: true,
-        scrollDirection: Axis.horizontal,
-        initialPage: initialPage,
-        onPageChanged: (index, reason) {
-          ref.read(pageIndexProvider.notifier).setIndex(index);
-        },
-      ),
-      items: headNavList.map((item) => item.sourceBuilder).toList(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight.isFinite
+            ? constraints.maxHeight
+            : MediaQuery.sizeOf(context).height;
+        return CarouselSlider(
+          carouselController: controller,
+          options: CarouselOptions(
+            height: height,
+            viewportFraction: 1.0, // 每个项目占据整个视口
+            // aspectRatio: 16/9, // 保持宽高比
+            enableInfiniteScroll: true,
+            scrollDirection: Axis.horizontal,
+            initialPage: initialPage,
+            onPageChanged: (index, reason) {
+              ref.read(pageIndexProvider.notifier).setIndex(index);
+            },
+          ),
+          items: headNavList.map((item) => item.sourceBuilder).toList(),
+        );
+      },
     );
   }
 }
@@ -63,7 +70,6 @@ class HomeFooter extends StatefulWidget {
 class _HomeFooterState extends State<HomeFooter> {
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     return ShadResponsiveBuilder(
       builder: (context, breakpoint) {
         if (breakpoint >= ShadTheme.of(context).breakpoints.sm) {
