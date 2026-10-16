@@ -63,10 +63,29 @@ class _RecommendPageState extends State<RecommendPage> {
 }
 
 /// 竖向整页翻动的视频流
-class _VideoFeed extends StatelessWidget {
+class _VideoFeed extends StatefulWidget {
   const _VideoFeed({required this.urls});
 
   final List<String> urls;
+
+  @override
+  State<_VideoFeed> createState() => _VideoFeedState();
+}
+
+class _VideoFeedState extends State<_VideoFeed> {
+  /// 当前页下标，只有它播放。
+  ///
+  /// 用 ValueNotifier 而不是 setState：carousel_slider 的 didUpdateWidget 每次都会
+  /// 新建内部的 PageController，重建轮播本身有把当前页甩回初始页的风险
+  /// （home.dart 里那句"避免每次翻页都重建 CarouselSlider 的 PageController"就是这个坑）。
+  /// 这里只让每个 item 自己监听，轮播子树不重建。
+  final _current = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _current.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,17 +99,23 @@ class _VideoFeed extends StatelessWidget {
             : MediaQuery.sizeOf(context).height;
 
         return CarouselSlider.builder(
-          itemCount: urls.length,
+          itemCount: widget.urls.length,
           options: CarouselOptions(
             height: height,
             viewportFraction: 1.0, // 每页占满整个视口
             enableInfiniteScroll: true,
             scrollDirection: Axis.vertical,
+            // 越过半页就切播放权：旧页立即暂停，不会和新页叠着出声
+            onPageChanged: (index, reason) => _current.value = index,
           ),
-          itemBuilder: (context, index, realIndex) => AdaptivePlayer(
-            // 带上 key：翻页时保证控制器跟着 URL 走，而不是被复用给下一个视频
-            key: ValueKey(urls[index]),
-            url: urls[index],
+          itemBuilder: (context, index, realIndex) => ValueListenableBuilder<int>(
+            valueListenable: _current,
+            builder: (context, current, _) => AdaptivePlayer(
+              // 带上 key：翻页时保证控制器跟着 URL 走，而不是被复用给下一个视频
+              key: ValueKey(widget.urls[index]),
+              url: widget.urls[index],
+              playing: index == current,
+            ),
           ),
         );
       },

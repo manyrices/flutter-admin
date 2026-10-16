@@ -7,12 +7,18 @@ class AdaptivePlayer extends StatefulWidget {
   const AdaptivePlayer({
     super.key,
     required this.url,
+    this.playing = true,
     this.fit = BoxFit.contain,
     // 父容器高度无约束（如放在 Column 里）时使用的兜底外框比例
     this.fallbackAspectRatio = 16 / 9,
   });
 
   final String url;
+
+  /// 是否播放。视频流里只有当前页传 true，翻页时由父级切换，
+  /// 否则相邻两页会同时出声。
+  final bool playing;
+
   final BoxFit fit;
   final double fallbackAspectRatio;
 
@@ -30,13 +36,44 @@ class _AdaptivePlayerState extends State<AdaptivePlayer> {
       PlayerConfiguration(
         aspectRatio: widget.fallbackAspectRatio,
         fit: widget.fit,
+        // 自动播放交给 autoPlay 而不是在 initState 里调 play()：
+        // 这时数据源还没初始化，直接调 play() 会抛 StateError。
+        // autoPlay 是 better_player 在初始化完成后自己触发的。
+        autoPlay: widget.playing,
       ),
       betterPlayerDataSource: PlayerDataSource.network(widget.url),
-    );
+    )..addEventsListener(_onPlayerEvent);
+  }
+
+  void _onPlayerEvent(PlayerEvent event) {
+    // 初始化完成前 playing 可能已经变过（比如快速翻页），
+    // 用最新值补一次，否则这一页会一直停在首帧不播
+    if (event.betterPlayerEventType == PlayerEventType.initialized) {
+      _syncPlayback();
+    }
+  }
+
+  @override
+  void didUpdateWidget(AdaptivePlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.playing != oldWidget.playing) {
+      _syncPlayback();
+    }
+  }
+
+  void _syncPlayback() {
+    // play()/pause() 在引擎未就绪时会抛 StateError，等 initialized 事件再补
+    if (!_controller.isInitialized) return;
+    if (widget.playing) {
+      _controller.play();
+    } else {
+      _controller.pause();
+    }
   }
 
   @override
   void dispose() {
+    _controller.removeEventsListener(_onPlayerEvent);
     _controller.dispose();
     super.dispose();
   }
