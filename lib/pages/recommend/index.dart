@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:admin/config/fetch.dart';
 import 'package:admin/widget/adaptive_player.dart';
 import 'package:carousel_slider/carousel_slider.dart';
@@ -74,7 +76,11 @@ class _VideoFeed extends StatefulWidget {
 }
 
 class _VideoFeedState extends State<_VideoFeed> {
-  static const _pageDuration = Duration(milliseconds: 250);
+  /// 滚轮翻页的冷却时间。
+  ///
+  /// 翻页是瞬时的、没有动画可以依托，只能用时间窗口节流：触摸板一次滑动连发
+  /// 几十格 PointerScrollEvent，不拦会一下飞过好几条视频。
+  static const _wheelCooldown = Duration(milliseconds: 200);
 
   /// 当前页下标，只有它播放。
   ///
@@ -86,47 +92,48 @@ class _VideoFeedState extends State<_VideoFeed> {
 
   final _carousel = CarouselSliderController();
 
-  /// 翻页动画进行中。触摸板一次滑动会连发几十个 PointerScrollEvent，
-  /// 不拦的话一下能翻好几页。
-  bool _paging = false;
+  Timer? _wheelCooldownTimer;
+  bool _wheelLocked = false;
 
   @override
   void dispose() {
+    _wheelCooldownTimer?.cancel();
     _current.dispose();
     super.dispose();
   }
 
   /// 滚轮翻页：向下滚（dy > 0）下一页，向上滚上一页。
   ///
-  /// 这个 Listener 必须放在 item 内部——也就是 PageView 的 Scrollable 之下。
-  /// Scrollable 自己也会处理滚轮（scrollable.dart 的 _receivedPointerSignal），
-  /// 而 PointerSignalResolver 是"最内层先注册者胜出"。放在外层抢不过它，
-  /// 事件会被 Scrollable 吃掉：滚一小段再被 PageScrollPhysics 吸回原页，
-  /// 表现就是滚轮完全没反应。
+  /// Listener 必须放在 item 内部——也就是 PageView 的 Scrollable 之下。Scrollable
+  /// 自己也会处理滚轮（scrollable.dart 的 _receivedPointerSignal），而
+  /// PointerSignalResolver 是"最内层先注册者胜出"，挂在外层抢不过它。
+  ///
+  /// 翻页用 jumpToPage 而不是 nextPage/previousPage，这点是必须的：后者走
+  /// animateTo，会创建 DrivenScrollActivity，而它的 shouldIgnorePointer 为 true——
+  /// 动画期间 Scrollable 会把整个 item 子树包进 IgnorePointer，这个 Listener 收不到
+  /// 任何事件，紧随其后的几格滚轮就落到 Scrollable 手里：goIdle 取消动画、
+  /// forcePixels 一小段、再 goBallistic 用 page.round() 吸回最近的整页。
+  /// 动画还没过半，round 回的就是原页——表现正是"滚到一半又弹回当前页"。
+  /// jumpToPage 不产生动画，没有这个窗口，Listener 全程存活。
   void _onPointerSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     final delta = event.scrollDelta.dy;
-    if (delta == 0 || _paging) return;
+    if (delta == 0) return;
 
-    GestureBinding.instance.pointerSignalResolver.register(
-      event,
-      (_) => _pageBy(delta > 0 ? 1 : -1),
-    );
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      // 冷却期内也要把事件吃掉（只丢弃、不翻页），不能放生给 Scrollable
+      if (_wheelLocked) return;
+      _wheelLocked = true;
+      _wheelCooldownTimer?.cancel();
+      _wheelCooldownTimer = Timer(_wheelCooldown, () => _wheelLocked = false);
+      _jumpBy(delta > 0 ? 1 : -1);
+    });
   }
 
-  Future<void> _pageBy(int step) async {
-    if (_paging || !mounted || !_carousel.ready) return;
-    _paging = true;
-    try {
-      // nextPage/previousPage 返回的 Future 动画结束才 complete，正好当节流用
-      if (step > 0) {
-        await _carousel.nextPage(duration: _pageDuration, curve: Curves.easeOut);
-      } else {
-        await _carousel.previousPage(duration: _pageDuration, curve: Curves.easeOut);
-      }
-    } finally {
-      if (mounted) _paging = false;
-    }
+  void _jumpBy(int step) {
+    if (!mounted || !_carousel.ready) return;
+    // jumpToPage 收的是绝对的真实下标，越界会自动绕回
+    _carousel.jumpToPage(_current.value + step);
   }
 
   @override
