@@ -1,6 +1,7 @@
 import 'package:admin/config/fetch.dart';
 import 'package:admin/widget/adaptive_player.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -73,6 +74,8 @@ class _VideoFeed extends StatefulWidget {
 }
 
 class _VideoFeedState extends State<_VideoFeed> {
+  static const _pageDuration = Duration(milliseconds: 250);
+
   /// 当前页下标，只有它播放。
   ///
   /// 用 ValueNotifier 而不是 setState：carousel_slider 的 didUpdateWidget 每次都会
@@ -81,10 +84,49 @@ class _VideoFeedState extends State<_VideoFeed> {
   /// 这里只让每个 item 自己监听，轮播子树不重建。
   final _current = ValueNotifier<int>(0);
 
+  final _carousel = CarouselSliderController();
+
+  /// 翻页动画进行中。触摸板一次滑动会连发几十个 PointerScrollEvent，
+  /// 不拦的话一下能翻好几页。
+  bool _paging = false;
+
   @override
   void dispose() {
     _current.dispose();
     super.dispose();
+  }
+
+  /// 滚轮翻页：向下滚（dy > 0）下一页，向上滚上一页。
+  ///
+  /// 这个 Listener 必须放在 item 内部——也就是 PageView 的 Scrollable 之下。
+  /// Scrollable 自己也会处理滚轮（scrollable.dart 的 _receivedPointerSignal），
+  /// 而 PointerSignalResolver 是"最内层先注册者胜出"。放在外层抢不过它，
+  /// 事件会被 Scrollable 吃掉：滚一小段再被 PageScrollPhysics 吸回原页，
+  /// 表现就是滚轮完全没反应。
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    final delta = event.scrollDelta.dy;
+    if (delta == 0 || _paging) return;
+
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _pageBy(delta > 0 ? 1 : -1),
+    );
+  }
+
+  Future<void> _pageBy(int step) async {
+    if (_paging || !mounted || !_carousel.ready) return;
+    _paging = true;
+    try {
+      // nextPage/previousPage 返回的 Future 动画结束才 complete，正好当节流用
+      if (step > 0) {
+        await _carousel.nextPage(duration: _pageDuration, curve: Curves.easeOut);
+      } else {
+        await _carousel.previousPage(duration: _pageDuration, curve: Curves.easeOut);
+      }
+    } finally {
+      if (mounted) _paging = false;
+    }
   }
 
   @override
@@ -99,6 +141,7 @@ class _VideoFeedState extends State<_VideoFeed> {
             : MediaQuery.sizeOf(context).height;
 
         return CarouselSlider.builder(
+          carouselController: _carousel,
           itemCount: widget.urls.length,
           options: CarouselOptions(
             height: height,
@@ -108,13 +151,22 @@ class _VideoFeedState extends State<_VideoFeed> {
             // 越过半页就切播放权：旧页立即暂停，不会和新页叠着出声
             onPageChanged: (index, reason) => _current.value = index,
           ),
-          itemBuilder: (context, index, realIndex) => ValueListenableBuilder<int>(
-            valueListenable: _current,
-            builder: (context, current, _) => AdaptivePlayer(
-              // 带上 key：翻页时保证控制器跟着 URL 走，而不是被复用给下一个视频
-              key: ValueKey(widget.urls[index]),
-              url: widget.urls[index],
-              playing: index == current,
+          itemBuilder: (context, index, realIndex) => Listener(
+            // opaque 让整个 item 都参与命中测试，滚轮落在画面任意位置都算数
+            behavior: HitTestBehavior.opaque,
+            onPointerSignal: _onPointerSignal,
+            // 显式撑满整页，把滚轮的命中区域和播放器实际渲染尺寸解耦：
+            // 否则播放器一旦没填满（加载失败、比例兜底），空白处滚轮就没反应
+            child: SizedBox.expand(
+              child: ValueListenableBuilder<int>(
+                valueListenable: _current,
+                builder: (context, current, _) => AdaptivePlayer(
+                  // 带上 key：翻页时保证控制器跟着 URL 走，而不是被复用给下一个视频
+                  key: ValueKey(widget.urls[index]),
+                  url: widget.urls[index],
+                  playing: index == current,
+                ),
+              ),
             ),
           ),
         );
