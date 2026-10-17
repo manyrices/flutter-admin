@@ -1,5 +1,6 @@
 import 'package:admin/config/config.dart';
 import 'package:admin/config/store.dart';
+import 'package:admin/widget/keep_alive.dart';
 import 'package:admin/widget/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,14 +48,19 @@ class PageCarousel extends ConsumerWidget {
             height: height,
             viewportFraction: 1.0, // 每个项目占据整个视口
             // aspectRatio: 16/9, // 保持宽高比
-            enableInfiniteScroll: true,
+            // enableInfiniteScroll: true,
             scrollDirection: Axis.horizontal,
             initialPage: initialPage,
             onPageChanged: (index, reason) {
               ref.read(pageIndexProvider.notifier).setIndex(index);
             },
           ),
-          items: headNavList.map((item) => item.sourceBuilder).toList(),
+          // 包一层保活：carousel_slider 内部是 PageView.builder，cacheExtent 恒为 0
+          // （它没暴露 allowImplicitScrolling），不保活的话页面一滚出视口就被 dispose，
+          // 切回来整个页面重来一遍（推荐页会重新拉 /video/all、视频重头播）
+          items: headNavList
+              .map((item) => KeepAliveItem(child: item.sourceBuilder))
+              .toList(),
         );
       },
     );
