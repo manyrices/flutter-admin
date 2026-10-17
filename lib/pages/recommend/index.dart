@@ -149,6 +149,15 @@ class _VideoFeedState extends State<_VideoFeed> {
 
         return CarouselSlider.builder(
           carouselController: _carousel,
+          // 本页是嵌在 home.dart 那个横向轮播里的，必须关掉这层自带的手势包装。
+          // carousel_slider 会给每个轮播挂一个 PanGestureRecognizer
+          // （_MultipleGestureRecognizer，只用于暂停自动播放、不负责滚动）。
+          // 鼠标输入的 pan slop 只有 1px，内外两个识别器会在同一帧"接受"，
+          // 而手势竞技场按命中路径派发、内层先到先赢——于是横向拖拽被内层这个
+          // 什么都不做的 pan 吞掉，外层轮播既收不到 pan 也收不到自己 Scrollable
+          // 的横向 drag，表现就是首页左右滑动失灵。
+          // 关掉后内层仍由自己的 Scrollable 处理竖向拖拽，不受影响。
+          disableGesture: true,
           itemCount: widget.urls.length,
           options: CarouselOptions(
             height: height,
