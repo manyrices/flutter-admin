@@ -1,5 +1,5 @@
 import 'package:admin/config/config.dart';
-import 'package:admin/pages/layout.dart';
+import 'package:admin/pages/layout/index.dart';
 import 'package:go_router/go_router.dart';
 
 final GoRouter appRouter = GoRouter(

@@ -1,7 +1,7 @@
 import 'package:admin/config/storage.dart';
+import 'package:admin/pages/home/index.dart';
 import 'package:admin/pages/not_found.dart';
 import 'package:admin/pages/follow/index.dart';
-import 'package:admin/pages/home.dart';
 import 'package:admin/pages/live/index.dart';
 import 'package:admin/pages/mall/index.dart';
 import 'package:admin/pages/message.dart';

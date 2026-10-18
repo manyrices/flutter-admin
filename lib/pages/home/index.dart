@@ -1,7 +1,7 @@
 import 'package:admin/config/config.dart';
 import 'package:admin/config/store.dart';
+import 'package:admin/pages/home/header_nav.dart';
 import 'package:admin/widget/keep_alive.dart';
-import 'package:admin/widget/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
@@ -48,7 +48,7 @@ class PageCarousel extends ConsumerWidget {
             height: height,
             viewportFraction: 1.0, // 每个项目占据整个视口
             // aspectRatio: 16/9, // 保持宽高比
-            // enableInfiniteScroll: true,
+            enableInfiniteScroll: false,
             scrollDirection: Axis.horizontal,
             initialPage: initialPage,
             onPageChanged: (index, reason) {
