@@ -1,4 +1,4 @@
-import 'package:admin/config/mock.dart';
+import 'package:admin/config/mock/mock.dart';
 import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
 import 'package:admin/config/store.dart';
@@ -9,7 +9,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 void main() async {
   await AppStorage.init();
   // 本地假数据，只在 kDebugMode 下生效，release 包里是空操作
-  Mock.enable();
+  await Mock.enable();
   runApp(const MainApp());
 }
 

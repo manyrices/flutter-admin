@@ -27,4 +27,5 @@ flutter:
   assets:
     - assets/bg.png
     - assets/logo.png
+    - assets/mock/user_list_data.json
   uses-material-design: true

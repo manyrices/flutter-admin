@@ -1,5 +1,5 @@
 import 'package:admin/config/fetch.dart';
-import 'package:admin/config/mock.dart';
+import 'package:admin/config/mock/mock.dart';
 import 'package:admin/config/storage.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +7,9 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // rootBundle 读假数据 asset 需要 binding 先初始化
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late HttpClientAdapter realAdapter;
 
   setUpAll(() async {
@@ -26,7 +29,7 @@ void main() {
   });
 
   test('enable 后命中路由的请求返回本地假数据', () async {
-    expect(Mock.enable(), isTrue);
+    expect(await Mock.enable(), isTrue);
     expect(Mock.enabled, isTrue);
 
     final urls = await Fetch.get<List<dynamic>>('/video/all', silent: true);
@@ -35,8 +38,17 @@ void main() {
     expect(urls!.first, 'http://localhost/video/sea.mp4');
   });
 
+  test('enable 会把 asset 里的假数据读进路由表', () async {
+    await Mock.enable();
+
+    final data = await Fetch.get<Map<String, dynamic>>('/user/list', silent: true);
+
+    expect(data, isNotNull);
+    expect(data, isNotEmpty);
+  });
+
   test('未命中的路由原样放行给底层适配器', () async {
-    Mock.enable();
+    await Mock.enable();
     // 底层换成假适配器：请求真的落到它上面，说明拦截器没有越权拦截
     final adapter = DioAdapter(dio: Fetch.raw);
     adapter.onGet('/video/detail', (server) => server.reply(200, ['real']));
@@ -46,8 +58,8 @@ void main() {
     expect(data, ['real']);
   });
 
-  test('disable 后拦截器从 Fetch 上摘掉', () {
-    Mock.enable();
+  test('disable 后拦截器从 Fetch 上摘掉', () async {
+    await Mock.enable();
     expect(
       Fetch.raw.interceptors.whereType<MockInterceptor>(),
       hasLength(1),
@@ -59,9 +71,9 @@ void main() {
     expect(Fetch.raw.interceptors.whereType<MockInterceptor>(), isEmpty);
   });
 
-  test('重复 enable 不会挂载多个拦截器', () {
-    expect(Mock.enable(), isTrue);
-    expect(Mock.enable(), isFalse);
+  test('重复 enable 不会挂载多个拦截器', () async {
+    expect(await Mock.enable(), isTrue);
+    expect(await Mock.enable(), isFalse);
     expect(Fetch.raw.interceptors.whereType<MockInterceptor>(), hasLength(1));
   });
 }
