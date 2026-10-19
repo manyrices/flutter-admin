@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 void main() async {
+  // runApp 之前要读 asset（Mock.enable 里的 rootBundle），必须先把 binding 建起来
+  WidgetsFlutterBinding.ensureInitialized();
   await AppStorage.init();
   // 本地假数据，只在 kDebugMode 下生效，release 包里是空操作
   await Mock.enable();

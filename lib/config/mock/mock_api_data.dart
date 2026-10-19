@@ -40,6 +40,6 @@ Future<void> loadMockRoutes() async {
   final jsonString = await rootBundle.loadString(userListAsset);
   mockRoutes = {
     ...inlineMockRoutes,
-    '/user/list': jsonDecode(jsonString),
+    '/user/message': jsonDecode(jsonString),
   };
 }

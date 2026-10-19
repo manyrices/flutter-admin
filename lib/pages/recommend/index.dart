@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:admin/config/fetch.dart';
+import 'package:admin/api/video.dart';
 import 'package:admin/widget/adaptive_player.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/gestures.dart';
@@ -24,19 +24,10 @@ class _RecommendPageState extends State<RecommendPage> {
   @override
   void initState() {
     super.initState();
-    _videos = _loadVideos();
+    _videos = loadVideos();
   }
 
-  /// GET /video/all。失败时 [Fetch] 会 rethrow，由 FutureBuilder 的 error 分支兜住。
-  Future<List<String>> _loadVideos() async {
-    // 这里不能写 Fetch.get<List<String>>：后端返回的是 JSON 数组，Dio 解出来是
-    // List<dynamic>，_unwrap 里的 `body as T?` 会抛 CastError。
-    // 假数据的字面量恰好是 List<String>，所以只有连真接口时才会炸。
-    final list = await Fetch.get<List<dynamic>>('/video/all');
-    return list?.whereType<String>().toList() ?? const <String>[];
-  }
-
-  void _reload() => setState(() => _videos = _loadVideos());
+  void _reload() => setState(() => _videos = loadVideos());
 
   @override
   Widget build(BuildContext context) {
