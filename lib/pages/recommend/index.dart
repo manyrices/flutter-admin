@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:admin/api/video.dart';
 import 'package:admin/widget/adaptive_player.dart';
+import 'package:admin/widget/feed_placeholder.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -42,11 +43,11 @@ class _RecommendPageState extends State<RecommendPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return _FeedPlaceholder(text: '视频加载失败', onRetry: _reload);
+              return FeedPlaceholder(text: '视频加载失败', onRetry: _reload);
             }
             final urls = snapshot.data!;
             if (urls.isEmpty) {
-              return _FeedPlaceholder(text: '暂无视频', onRetry: _reload);
+              return FeedPlaceholder(text: '暂无视频', onRetry: _reload);
             }
             return _VideoFeed(urls: urls);
           },
@@ -178,28 +179,6 @@ class _VideoFeedState extends State<_VideoFeed> {
           ),
         );
       },
-    );
-  }
-}
-
-/// 加载失败 / 空列表时的占位
-class _FeedPlaceholder extends StatelessWidget {
-  const _FeedPlaceholder({required this.text, required this.onRetry});
-
-  final String text;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(text, style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 12),
-          ShadButton.secondary(onPressed: onRetry, child: const Text('重试')),
-        ],
-      ),
     );
   }
 }

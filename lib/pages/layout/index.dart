@@ -14,21 +14,26 @@ class AdaptiveLayout extends StatefulWidget {
 class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        // image: DecorationImage(
-        //   image: AssetImage("assets/bg.png"),
-        //   fit: BoxFit.cover,
-        // ),
-      ),
-      child: ShadResponsiveBuilder(
-        builder: (context, breakpoint) {
-          if (breakpoint >= ShadTheme.of(context).breakpoints.sm) {
-            return LargeLayout(child: widget.child);
-          } else {
-            return PhoneLayout(child: widget.child);
-          }
-        },
+    // ShadApp 不会自动提供 Material 祖先，ListTile/InkWell 等 Material 组件需要它；
+    // 用 transparency 类型只提供墨水效果，不盖底色
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: const BoxDecoration(
+          // image: DecorationImage(
+          //   image: AssetImage("assets/bg.png"),
+          //   fit: BoxFit.cover,
+          // ),
+        ),
+        child: ShadResponsiveBuilder(
+          builder: (context, breakpoint) {
+            if (breakpoint >= ShadTheme.of(context).breakpoints.sm) {
+              return LargeLayout(child: widget.child);
+            } else {
+              return PhoneLayout(child: widget.child);
+            }
+          },
+        ),
       ),
     );
   }
