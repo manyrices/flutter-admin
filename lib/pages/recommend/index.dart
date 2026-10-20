@@ -1,12 +1,10 @@
 import 'dart:async';
-
 import 'package:admin/api/video.dart';
 import 'package:admin/widget/adaptive_player.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
 
 /// 推荐页：竖向翻页的视频流。
 class RecommendPage extends StatefulWidget {
