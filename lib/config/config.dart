@@ -1,4 +1,3 @@
-import 'package:admin/config/storage.dart';
 import 'package:admin/pages/home/index.dart';
 import 'package:admin/pages/message/index.dart';
 import 'package:admin/pages/not_found.dart';
@@ -39,15 +38,7 @@ List<NavInfo> headNavList = [
   NavInfo(name: '推荐', link: '/recommend', sourceBuilder: RecommendPage()),
 ];
 
-class DefaultPageStorage {
-  static ValueNotifier<int> getIndex() {
-    final index = AppStorage.getInt('defaultPageIndex') ?? headNavList.length - 1;
-    return ValueNotifier(index);
-  }
-  static Future<void> setIndex(int index) async {
-    await AppStorage.setInt('defaultPageIndex', index);
-  }
-}
+
 
 
 final notFoundPage = NavInfo(name: '404', link: '/404', sourceBuilder: NotFoundPage());

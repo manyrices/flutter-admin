@@ -1,4 +1,4 @@
-import 'package:admin/pages/layout/left_nav.dart';
+import 'package:admin/pages/layout/large_layout.dart';
 import 'package:admin/pages/layout/phone_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -29,25 +29,6 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   }
 }
 
-class LargeLayout extends StatelessWidget {
-  const LargeLayout({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    return ShadResizablePanelGroup(
-      dividerColor: const Color.fromARGB(00, 00, 00, 00),
-      children: [
-        ShadResizablePanel(
-          id: 0,
-          defaultSize: .07,
-          minSize: .07,
-          child: leftNav(),
-        ),
-        ShadResizablePanel(id: 1, defaultSize: .5, child: child),
-      ],
-    );
-  }
-}
 
 class PhoneLayout extends StatelessWidget {
   const PhoneLayout({super.key, required this.child});

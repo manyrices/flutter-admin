@@ -1,4 +1,5 @@
 import 'package:admin/config/config.dart';
+import 'package:admin/config/store.dart';
 import 'package:admin/widget/popover.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +66,11 @@ class LeftBtn extends StatelessWidget {
               return ShadButton.ghost(
                 backgroundColor: isActive ? theme.colorScheme.selection : null,
                 onPressed: () {
-                  context.go(item.link);
+                  if (item.link == '/message') {
+                    layoutExpanded.value = !layoutExpanded.value;
+                  } else {
+                    context.go(item.link);
+                  }
                 },
                 leading: Icon(item.icon),
                 child: constraints.maxWidth > 110 ? Text(item.name) : null,

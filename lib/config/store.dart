@@ -1,4 +1,5 @@
 import 'package:admin/config/config.dart';
+import 'package:admin/config/storage.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,6 @@ final pageIndexProvider = NotifierProvider<PageIndexNotifier, int>(
 );
 
 class PageIndexNotifier extends Notifier<int> {
-
   @override
   int build() => DefaultPageStorage.getIndex().value;
 
@@ -29,3 +29,15 @@ class PageIndexNotifier extends Notifier<int> {
 final themeModeProvider = StateProvider<ThemeMode> (
   (ref) => ThemeMode.system
 );
+
+class DefaultPageStorage {
+  static ValueNotifier<int> getIndex() {
+    final index = AppStorage.getInt('defaultPageIndex') ?? headNavList.length - 1;
+    return ValueNotifier(index);
+  }
+  static Future<void> setIndex(int index) async {
+    await AppStorage.setInt('defaultPageIndex', index);
+  }
+}
+
+final layoutExpanded = ValueNotifier<bool>(false);
