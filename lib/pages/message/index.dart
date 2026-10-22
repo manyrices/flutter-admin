@@ -62,4 +62,3 @@ class _MessageState extends State<MessagePage> {
     );
   }
 }
-
