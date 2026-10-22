@@ -14,10 +14,11 @@ class LargeLayout extends StatefulWidget {
 class _LargeLayoutState extends State<LargeLayout> {
   @override
   Widget build(BuildContext context) {
+    final totalWidth = MediaQuery.sizeOf(context).width;
+    final panelWidth = totalWidth * 0.2;
     return ValueListenableBuilder<bool>(
       valueListenable: layoutExpanded,
       builder: (context, expanded, _) {
-        final totalWidth = MediaQuery.sizeOf(context).width;
         return Row(
           children: [
             SizedBox(width: totalWidth * 0.15, child: leftNav()),
@@ -25,10 +26,18 @@ class _LargeLayoutState extends State<LargeLayout> {
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOutCubic,
-              width: expanded ? totalWidth * 0.2 : 0,
+              width: expanded ? panelWidth : 0,
               clipBehavior: Clip.hardEdge,
               decoration: const BoxDecoration(),
-              child: const Center(child: MessagePage()),
+              // 内部始终按最终宽度布局，动画只改变裁剪范围。
+              // 否则 MessagePage 会被逐帧压窄：ShadInput / ListTile 会 overflow，
+              // 列表、图片也要逐帧重新布局，导致动画卡顿。
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: panelWidth,
+                maxWidth: panelWidth,
+                child: RepaintBoundary(child: MessagePage()),
+              ),
             ),
           ],
         );

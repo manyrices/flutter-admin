@@ -23,6 +23,7 @@ class _MessageState extends State<MessagePage> {
 
   @override
   void dispose() {
+    print('dispose');
     super.dispose();
   }
 
@@ -35,7 +36,6 @@ class _MessageState extends State<MessagePage> {
     return Align(
       alignment: Alignment.centerLeft,
       child: SizedBox(
-        width: 500,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(5.0),
