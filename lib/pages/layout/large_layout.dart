@@ -36,7 +36,15 @@ class _LargeLayoutState extends State<LargeLayout> {
                 alignment: Alignment.centerLeft,
                 minWidth: panelWidth,
                 maxWidth: panelWidth,
-                child: RepaintBoundary(child: MessagePage()),
+                child: RepaintBoundary(
+                  child: Container(
+                    padding: EdgeInsets.all(10),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: MessagePage(),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
