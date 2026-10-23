@@ -90,23 +90,29 @@ class EmojiPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: isExpanded,
+      // 内容只构建一次，不参与动画重建
+      child: RepaintBoundary(
+        child: EmojiList(inputController: inputController),
+      ),
       builder: (context, expanded, child) {
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 100),
-          curve: Curves.easeInOutCubic,
-          height: expanded ? 300 : 0,
-          child: Focus(
-            focusNode: focusNode,
+        return ClipRect(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            height: expanded ? 300 : 0,
             child: OverflowBox(
-              child: RepaintBoundary(
-                child: EmojiList(inputController: inputController),
+              alignment: Alignment.topCenter,
+              // 关键：给子级固定约束，动画期间 Grid 不再重排
+              minHeight: 300,
+              maxHeight: 300,
+              child: Focus(
+                focusNode: focusNode,
+                onFocusChange: (value) {
+                  if (!value) isExpanded.value = false;
+                },
+                child: child!,
               ),
             ),
-            onFocusChange: (value) {
-              if (!value) {
-                isExpanded.value = false;
-              }
-            },
           ),
         );
       },
@@ -120,7 +126,6 @@ class EmojiList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      physics: const BouncingScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 8,
         mainAxisSpacing: 8,
@@ -129,7 +134,7 @@ class EmojiList extends StatelessWidget {
       ),
       itemCount: 100,
       itemBuilder: (context, index) {
-        return ShadIconButton.ghost(icon: Icon(LucideIcons.smile));
+        return GestureDetector(onTap: () {}, child: Icon(LucideIcons.smile));
       },
     );
   }
