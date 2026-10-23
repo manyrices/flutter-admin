@@ -1,5 +1,6 @@
 import 'package:admin/config/store.dart';
 import 'package:admin/model/user_message.dart';
+import 'package:admin/pages/message/message_input.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -14,6 +15,7 @@ class MessageViewContent extends StatefulWidget {
 class _MessageViewContentState extends State<MessageViewContent> {
   @override
   Widget build(BuildContext context) {
+    final colorTheme = ShadTheme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -24,23 +26,28 @@ class _MessageViewContentState extends State<MessageViewContent> {
           ],
         ),
         actions: [
-          MediaQuery.sizeOf(context).width >= ShadTheme.of(context).breakpoints.sm.value ?
-          ShadIconButton.ghost(
-            icon: Icon(LucideIcons.x),
-            onPressed: () {
-              layoutExpanded.value = false;
-            },
-          ): SizedBox(),
+          MediaQuery.sizeOf(context).width >=
+                  ShadTheme.of(context).breakpoints.sm.value
+              ? ShadIconButton.ghost(
+                  icon: Icon(LucideIcons.x),
+                  onPressed: () {
+                    layoutExpanded.value = false;
+                  },
+                )
+              : SizedBox(),
         ],
       ),
       body: Expanded(
         child: Container(
-          decoration: BoxDecoration(
-            color: ShadTheme.of(context).colorScheme.secondary
-          ),
-          child: Center(child: Text('hello'))),
+          decoration: BoxDecoration(color: colorTheme.secondary),
+          child: Center(child: Text('hello')),
+        ),
       ),
-      bottomNavigationBar: ShadInput(placeholder: const Text('发送消息')),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(color: colorTheme.secondary),
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
+        child: MessageInput(),
+      ),
     );
   }
 }
