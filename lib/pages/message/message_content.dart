@@ -37,11 +37,9 @@ class _MessageViewContentState extends State<MessageViewContent> {
               : SizedBox(),
         ],
       ),
-      body: Expanded(
-        child: Container(
-          decoration: BoxDecoration(color: colorTheme.secondary),
-          child: Center(child: Text('hello')),
-        ),
+      body: Container(
+        decoration: BoxDecoration(color: colorTheme.secondary),
+        child: Center(child: Text('hello')),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(color: colorTheme.secondary),
