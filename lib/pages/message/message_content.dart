@@ -27,7 +27,7 @@ class _MessageViewContentState extends State<MessageViewContent> {
         ),
         actions: [
           MediaQuery.sizeOf(context).width >=
-                  ShadTheme.of(context).breakpoints.sm.value
+                  ShadTheme.of(context).breakpoints.lg.value
               ? ShadIconButton.ghost(
                   icon: Icon(LucideIcons.x),
                   onPressed: () {

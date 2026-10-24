@@ -41,7 +41,7 @@ class _MessageViewState extends State<MessageView> {
               title: Text('消息', style: TextStyle(color: colorTheme.primary)),
               actions: [
                 MediaQuery.sizeOf(context).width >=
-                        ShadTheme.of(context).breakpoints.sm.value
+                        ShadTheme.of(context).breakpoints.lg.value
                     ? ShadIconButton.ghost(
                         icon: Icon(LucideIcons.x),
                         onPressed: () => layoutExpanded.value = false,

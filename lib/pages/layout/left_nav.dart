@@ -66,7 +66,8 @@ class LeftBtn extends StatelessWidget {
               return ShadButton.ghost(
                 backgroundColor: isActive ? theme.colorScheme.selection : null,
                 onPressed: () {
-                  if (item.link == '/message') {
+                  final isLarger = MediaQuery.sizeOf(context).width >= ShadTheme.of(context).breakpoints.lg.value;
+                  if (item.link == '/message' && isLarger) {
                     layoutExpanded.value = !layoutExpanded.value;
                   } else {
                     context.go(item.link);
