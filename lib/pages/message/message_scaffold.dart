@@ -4,15 +4,15 @@ import 'package:admin/pages/message/message_input.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class MessageViewContent extends StatefulWidget {
-  const MessageViewContent({super.key, required this.user});
+class MessageScaffold extends StatefulWidget {
+  const MessageScaffold({super.key, required this.user});
   final UserMessage user;
 
   @override
-  State<MessageViewContent> createState() => _MessageViewContentState();
+  State<MessageScaffold> createState() => _MessageScaffoldState();
 }
 
-class _MessageViewContentState extends State<MessageViewContent> {
+class _MessageScaffoldState extends State<MessageScaffold> {
   @override
   Widget build(BuildContext context) {
     final colorTheme = ShadTheme.of(context).colorScheme;

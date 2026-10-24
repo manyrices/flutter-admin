@@ -1,6 +1,6 @@
 import 'package:admin/config/store.dart';
 import 'package:admin/model/user_message.dart';
-import 'package:admin/pages/message/message_content.dart';
+import 'package:admin/pages/message/message_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -111,7 +111,7 @@ Widget messageViewItem(BuildContext context, List<UserMessage> userList) {
         maxHeight: 100,
         child: ListTile(
           onTap: () {
-            Navigator.push(context, slideRoute(MessageViewContent(user: item)));
+            Navigator.push(context, slideRoute(MessageScaffold(user: item)));
           },
           contentPadding: EdgeInsets.all(5.0),
           leading: ShadAvatar(item.avatarThumb?.urlList[0], size: Size(60, 60)),
