@@ -1,122 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class MessageInput extends StatefulWidget {
-  const MessageInput({super.key});
+const double _panelHeight = 300;
+const Duration _panelDuration = Duration(milliseconds: 220);
 
-  @override
-  State<MessageInput> createState() => _MessageInputState();
-}
-
-class _MessageInputState extends State<MessageInput> {
-  late final FocusNode _targetFocusNode;
-  final ValueNotifier<bool> isExpanded = ValueNotifier(false);
-  final inputController = TextEditingController();
-  @override
-  void initState() {
-    super.initState();
-    _targetFocusNode = FocusNode();
-  }
-
-  @override
-  void dispose() {
-    _targetFocusNode.dispose();
-    isExpanded.dispose();
-    inputController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorTheme = ShadTheme.of(context).colorScheme;
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        ShadInput(
-          controller: inputController,
-          trailing: Row(
-            children: [
-              ShadIconButton.ghost(
-                icon: Icon(
-                  LucideIcons.faceSlightlySmiling,
-                  color: colorTheme.mutedForeground,
-                ),
-                onPressed: () {
-                  if (!isExpanded.value) {
-                    isExpanded.value = true;
-                  }
-                  _targetFocusNode.requestFocus();
-                },
-              ),
-              ShadIconButton.ghost(
-                icon: Icon(
-                  LucideIcons.sendHorizontal,
-                  color: colorTheme.mutedForeground,
-                ),
-                onPressed: () {
-                  print('123321');
-                },
-              ),
-            ],
-          ),
-          placeholder: const Text('发送消息'),
-          decoration: ShadDecoration(
-            color: colorTheme.background,
-            border: null,
-          ),
-        ),
-        EmojiPanel(
-          focusNode: _targetFocusNode,
-          isExpanded: isExpanded,
-          inputController: inputController,
-        ),
-      ],
-    );
-  }
-}
-
-class EmojiPanel extends StatelessWidget {
-  const EmojiPanel({
-    super.key,
-    required this.focusNode,
-    required this.isExpanded,
-    required this.inputController,
-  });
-  final FocusNode focusNode;
-  final TextEditingController inputController;
-  final ValueNotifier<bool> isExpanded;
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: isExpanded,
-      // 内容只构建一次，不参与动画重建
-      child: RepaintBoundary(child: emojiList(inputController)),
-      builder: (context, expanded, child) {
-        return ClipRect(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            height: expanded ? 300 : 0,
-            child: OverflowBox(
-              alignment: Alignment.topCenter,
-              // 关键：给子级固定约束，动画期间 Grid 不再重排
-              minHeight: 300,
-              maxHeight: 300,
-              child: Focus(
-                focusNode: focusNode,
-                onFocusChange: (value) {
-                  if (!value) isExpanded.value = false;
-                },
-                child: child!,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
+// dart format off
 const List<String> _emojis = [
   '😀', '😁', '😂', '🤣', '😃', '😄', '😅', '😆',
   '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗',
@@ -135,103 +23,243 @@ const List<String> _emojis = [
   '🍔', '🍟', '🍕', '🍜', '🍣', '🍰', '🍺', '☕',
   '⚽', '🏀', '🎮', '🎵', '✈️', '🚗', '📱', '💻',
 ];
+// dart format on
 
-Widget emojiList(TextEditingController inputController) {
-  return Builder(
-    builder: (context) {
-      final colorTheme = ShadTheme.of(context).colorScheme;
-      return Stack(
-        alignment: .center,
-        children: [
-          GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 8,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.0,
-            ),
-            itemCount: _emojis.length,
-            itemBuilder: (context, index) {
-              final emoji = _emojis[index];
-              return GestureDetector(
-                onTap: () {
-                  insertTextAtCursor(inputController, emoji);
-                },
-                child: Text(emoji),
-              );
-            },
-          ),
-          Positioned.directional(
-            bottom: 10,
-            end: 10,
-            textDirection: TextDirection.ltr,
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorTheme.secondary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              padding: EdgeInsets.all(2),
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  ShadIconButton.ghost(
-                    icon: Icon(LucideIcons.delete, size: 28),
-                    onPressed: () {
-                      backspace(inputController);
-                    },
-                  ),
-                  SizedBox(width: 2),
-                  ShadIconButton.ghost(icon: Icon(LucideIcons.sendHorizontal)),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-  );
+class MessageInput extends StatefulWidget {
+  const MessageInput({super.key});
+
+  @override
+  State<MessageInput> createState() => _MessageInputState();
 }
 
+class _MessageInputState extends State<MessageInput> {
+  final FocusNode _inputFocusNode = FocusNode();
+  final FocusNode _panelFocusNode = FocusNode();
+  final ValueNotifier<bool> _isExpanded = ValueNotifier(false);
+  final TextEditingController _inputController = TextEditingController();
 
-void backspace(TextEditingController controller) {
-  final text = controller.text;
-  if (text.isEmpty) return;
-
-  // 直接砍掉最后 1 个“字素簇”
-  final newText = text.characters.skipLast(1).toString();
-  
-  controller.value = TextEditingValue(
-    text: newText,
-    selection: TextSelection.collapsed(offset: newText.length),
-  );
-}
-
-void insertTextAtCursor(TextEditingController controller, String textToInsert) {
-  final text = controller.text;
-  final selection = controller.selection;
-  
-  // 如果没有焦点或光标无效，默认插到末尾
-  if (!selection.isValid) {
-    final newText = text + textToInsert;
-    controller.value = TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: newText.length),
-    );
-    return;
+  @override
+  void dispose() {
+    _inputFocusNode.dispose();
+    _panelFocusNode.dispose();
+    _isExpanded.dispose();
+    _inputController.dispose();
+    super.dispose();
   }
 
-  final start = selection.start;
-  final end = selection.end;
+  void _toggleEmojiPanel() {
+    if (!_isExpanded.value) {
+      _isExpanded.value = true;
+    }
+    // 展开时把焦点交给面板（收起软键盘）；收起时还给输入框（重新弹出软键盘）
+    (_isExpanded.value ? _panelFocusNode : _inputFocusNode).requestFocus();
+  }
 
-  // 使用 replaceRange 替换选中的文本（或者在没有选中时直接插入）
-  // 注意：这里的 start 和 end 是 UTF-16 的 offset
-  final newText = text.replaceRange(start, end, textToInsert);
-  
-  // 新的光标位置 = 起点 + 插入内容的 UTF-16 长度
-  final newOffset = start + textToInsert.length;
+  @override
+  Widget build(BuildContext context) {
+    final colorTheme = ShadTheme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: .min,
+      children: [
+        ShadInput(
+          controller: _inputController,
+          focusNode: _inputFocusNode,
+          trailing: Row(
+            children: [
+              ShadIconButton.ghost(
+                icon: Icon(
+                  LucideIcons.faceSlightlySmiling,
+                  color: colorTheme.mutedForeground,
+                ),
+                onPressed: _toggleEmojiPanel,
+              ),
+              ShadIconButton.ghost(
+                icon: Icon(
+                  LucideIcons.sendHorizontal,
+                  color: colorTheme.mutedForeground,
+                ),
+                onPressed: () {},
+              ),
+            ],
+          ),
+          placeholder: const Text('发送消息'),
+          decoration: ShadDecoration(
+            color: colorTheme.background,
+            border: null,
+          ),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: _isExpanded,
+          builder: (context, expanded, _) {
+            return EmojiPanel(
+              focusNode: _panelFocusNode,
+              expanded: expanded,
+              onCollapse: () => _isExpanded.value = false,
+              inputController: _inputController,
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
 
-  controller.value = TextEditingValue(
-    text: newText,
-    selection: TextSelection.collapsed(offset: newOffset),
-  );
+class EmojiPanel extends StatelessWidget {
+  const EmojiPanel({
+    super.key,
+    required this.focusNode,
+    required this.expanded,
+    required this.onCollapse,
+    required this.inputController,
+  });
+
+  final FocusNode focusNode;
+  final bool expanded;
+  final VoidCallback onCollapse;
+  final TextEditingController inputController;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: AnimatedContainer(
+        duration: _panelDuration,
+        curve: Curves.easeOutCubic,
+        height: expanded ? _panelHeight : 0,
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          // 关键：给子级固定约束，动画期间 Grid 不再重排
+          minHeight: _panelHeight,
+          maxHeight: _panelHeight,
+          child: Focus(
+            focusNode: focusNode,
+            onFocusChange: (value) {
+              if (!value) onCollapse();
+            },
+            child: RepaintBoundary(
+              child: _EmojiGrid(controller: inputController),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmojiGrid extends StatelessWidget {
+  const _EmojiGrid({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorTheme = ShadTheme.of(context).colorScheme;
+    return Stack(
+      alignment: .center,
+      children: [
+        GridView.builder(
+          // 避免和页面里其他滚动视图争用 PrimaryScrollController
+          primary: false,
+          // 底部留出操作条的高度，避免遮住最后一排表情
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 56),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 8,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.0,
+          ),
+          itemCount: _emojis.length,
+          itemBuilder: (context, index) {
+            final emoji = _emojis[index];
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => controller.insertAtCursor(emoji),
+              child: Center(
+                child: Text(emoji, style: const TextStyle(fontSize: 20)),
+              ),
+            );
+          },
+        ),
+        Positioned.directional(
+          bottom: 10,
+          end: 10,
+          textDirection: TextDirection.ltr,
+          child: Container(
+            decoration: BoxDecoration(
+              color: colorTheme.secondary,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.all(2),
+            child: Row(
+              mainAxisSize: .min,
+              children: [
+                ShadIconButton.ghost(
+                  icon: const Icon(LucideIcons.delete, size: 28),
+                  onPressed: () => controller.deleteBackward(),
+                ),
+                const SizedBox(width: 2),
+                ShadIconButton.ghost(
+                  icon: const Icon(LucideIcons.sendHorizontal),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+extension on TextEditingController {
+  /// 删除光标前的一个字素簇（代理对、组合 emoji 整体算一个）；
+  /// 有选区时删除选区内容。
+  void deleteBackward() {
+    final selection = this.selection;
+    final text = this.text;
+
+    // 光标无效时退化为删除末尾
+    if (!selection.isValid) {
+      if (text.isEmpty) return;
+      final newText = text.characters.skipLast(1).toString();
+      value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: newText.length),
+      );
+      return;
+    }
+
+    final start = selection.start;
+    final end = selection.end;
+
+    if (start != end) {
+      final newText = text.replaceRange(start, end, '');
+      value = TextEditingValue(
+        text: newText,
+        selection: TextSelection.collapsed(offset: start),
+      );
+      return;
+    }
+
+    if (start == 0) return;
+
+    final deletedLength = text.substring(0, start).characters.last.length;
+    final newText = text.replaceRange(start - deletedLength, start, '');
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: start - deletedLength),
+    );
+  }
+
+  /// 在光标处插入文本（有选区时替换选区）。
+  void insertAtCursor(String textToInsert) {
+    final text = this.text;
+    final selection = this.selection;
+    final start = selection.isValid ? selection.start : text.length;
+    final end = selection.isValid ? selection.end : text.length;
+
+    final newText = text.replaceRange(start, end, textToInsert);
+    value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: start + textToInsert.length),
+    );
+  }
 }
