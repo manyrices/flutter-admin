@@ -12,7 +12,6 @@ class _MessageInputState extends State<MessageInput> {
   late final FocusNode _targetFocusNode;
   final ValueNotifier<bool> isExpanded = ValueNotifier(false);
   final inputController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -91,9 +90,7 @@ class EmojiPanel extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: isExpanded,
       // 内容只构建一次，不参与动画重建
-      child: RepaintBoundary(
-        child: EmojiList(inputController: inputController),
-      ),
+      child: RepaintBoundary(child: emojiList(inputController)),
       builder: (context, expanded, child) {
         return ClipRect(
           child: AnimatedContainer(
@@ -120,22 +117,98 @@ class EmojiPanel extends StatelessWidget {
   }
 }
 
-class EmojiList extends StatelessWidget {
-  const EmojiList({super.key, required this.inputController});
-  final TextEditingController inputController;
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 8,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 1.0,
-      ),
-      itemCount: 100,
-      itemBuilder: (context, index) {
-        return GestureDetector(onTap: () {}, child: Icon(LucideIcons.smile));
-      },
+Widget emojiList(TextEditingController inputController) {
+  return Builder(
+    builder: (context) {
+      final colorTheme = ShadTheme.of(context).colorScheme;
+      return Stack(
+        alignment: .center,
+        children: [
+          GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 8,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.0,
+            ),
+            itemCount: 100,
+            itemBuilder: (context, index) {
+              return GestureDetector(onTap: () {
+                insertTextAtCursor(inputController, '😀');
+              }, child: Text('😀'));
+            },
+          ),
+          Positioned.directional(
+            bottom: 10,
+            end: 10,
+            textDirection: TextDirection.ltr,
+            child: Container(
+              decoration: BoxDecoration(
+                color: colorTheme.secondary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: EdgeInsets.all(2),
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  ShadIconButton.ghost(
+                    icon: Icon(LucideIcons.delete, size: 28),
+                    onPressed: () {
+                      backspace(inputController);
+                    },
+                  ),
+                  SizedBox(width: 2),
+                  ShadIconButton.ghost(icon: Icon(LucideIcons.sendHorizontal)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
+void backspace(TextEditingController controller) {
+  final text = controller.text;
+  if (text.isEmpty) return;
+
+  // 直接砍掉最后 1 个“字素簇”
+  final newText = text.characters.skipLast(1).toString();
+  
+  controller.value = TextEditingValue(
+    text: newText,
+    selection: TextSelection.collapsed(offset: newText.length),
+  );
+}
+
+void insertTextAtCursor(TextEditingController controller, String textToInsert) {
+  final text = controller.text;
+  final selection = controller.selection;
+  
+  // 如果没有焦点或光标无效，默认插到末尾
+  if (!selection.isValid) {
+    final newText = text + textToInsert;
+    controller.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
     );
+    return;
   }
+
+  final start = selection.start;
+  final end = selection.end;
+
+  // 使用 replaceRange 替换选中的文本（或者在没有选中时直接插入）
+  // 注意：这里的 start 和 end 是 UTF-16 的 offset
+  final newText = text.replaceRange(start, end, textToInsert);
+  
+  // 新的光标位置 = 起点 + 插入内容的 UTF-16 长度
+  final newOffset = start + textToInsert.length;
+
+  controller.value = TextEditingValue(
+    text: newText,
+    selection: TextSelection.collapsed(offset: newOffset),
+  );
 }
