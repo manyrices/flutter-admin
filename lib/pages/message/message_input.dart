@@ -117,6 +117,25 @@ class EmojiPanel extends StatelessWidget {
   }
 }
 
+const List<String> _emojis = [
+  '😀', '😁', '😂', '🤣', '😃', '😄', '😅', '😆',
+  '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗',
+  '😙', '🥲', '😚', '🙂', '🤗', '🤩', '🤔', '🤨',
+  '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮',
+  '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛',
+  '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃',
+  '😲', '🙁', '😖', '😞', '😟', '😤', '😢', '😭',
+  '😦', '😧', '😨', '😩', '🤯', '😬', '😰', '😱',
+  '🥵', '🥶', '😳', '🤪', '😵', '🥴', '😠', '😡',
+  '🤬', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '😇',
+  '🥳', '🥺', '🤠', '🤡', '🤫', '🤭', '🧐', '🤓',
+  '👻', '💀', '👽', '🤖', '💩', '👍', '👎', '👏',
+  '🙏', '💪', '❤️', '🧡', '💛', '💚', '💙', '💜',
+  '🔥', '✨', '🎉', '🎊', '🎁', '🌹', '🌸', '🌟',
+  '🍔', '🍟', '🍕', '🍜', '🍣', '🍰', '🍺', '☕',
+  '⚽', '🏀', '🎮', '🎵', '✈️', '🚗', '📱', '💻',
+];
+
 Widget emojiList(TextEditingController inputController) {
   return Builder(
     builder: (context) {
@@ -131,11 +150,15 @@ Widget emojiList(TextEditingController inputController) {
               crossAxisSpacing: 8,
               childAspectRatio: 1.0,
             ),
-            itemCount: 100,
+            itemCount: _emojis.length,
             itemBuilder: (context, index) {
-              return GestureDetector(onTap: () {
-                insertTextAtCursor(inputController, '😀');
-              }, child: Text('😀'));
+              final emoji = _emojis[index];
+              return GestureDetector(
+                onTap: () {
+                  insertTextAtCursor(inputController, emoji);
+                },
+                child: Text(emoji),
+              );
             },
           ),
           Positioned.directional(
