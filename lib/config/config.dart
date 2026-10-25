@@ -1,5 +1,5 @@
 import 'package:admin/pages/home/index.dart';
-import 'package:admin/pages/message/index.dart';
+import 'package:admin/pages/chat/index.dart';
 import 'package:admin/pages/not_found.dart';
 import 'package:admin/pages/follow/index.dart';
 import 'package:admin/pages/live/index.dart';

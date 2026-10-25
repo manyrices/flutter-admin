@@ -1,6 +1,6 @@
 import 'package:admin/config/store.dart';
 import 'package:admin/pages/layout/left_nav.dart';
-import 'package:admin/pages/message/index.dart';
+import 'package:admin/pages/chat/index.dart';
 import 'package:flutter/material.dart';
 
 class LargeLayout extends StatefulWidget {

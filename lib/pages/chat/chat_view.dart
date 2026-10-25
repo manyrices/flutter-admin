@@ -1,6 +1,6 @@
 import 'package:admin/config/store.dart';
 import 'package:admin/model/user_message.dart';
-import 'package:admin/pages/message/message_scaffold.dart';
+import 'package:admin/pages/chat/chat_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
