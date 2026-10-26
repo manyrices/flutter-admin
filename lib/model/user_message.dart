@@ -1,5 +1,5 @@
-class UserMessage {
-    UserMessage({
+class UserInfo {
+    UserInfo({
         required this.accountCertInfo,
         required this.avatarSignature,
         required this.avatarSmall,
@@ -59,8 +59,8 @@ class UserMessage {
     final WebcastSpInfo? webcastSpInfo;
     final bool? withCommerceEntry;
 
-    factory UserMessage.fromJson(Map<String, dynamic> json){ 
-        return UserMessage(
+    factory UserInfo.fromJson(Map<String, dynamic> json){ 
+        return UserInfo(
             accountCertInfo: json["account_cert_info"],
             avatarSignature: json["avatar_signature"],
             avatarSmall: json["avatar_small"] == null ? null : Avatar.fromJson(json["avatar_small"]),

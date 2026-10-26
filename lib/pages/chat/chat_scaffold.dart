@@ -6,7 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 class MessageScaffold extends StatefulWidget {
   const MessageScaffold({super.key, required this.user});
-  final UserMessage user;
+  final UserInfo user;
 
   @override
   State<MessageScaffold> createState() => _MessageScaffoldState();

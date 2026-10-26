@@ -7,7 +7,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 class MessageView extends StatefulWidget {
   const MessageView({super.key, required this.userList});
 
-  final List<UserMessage> userList;
+  final List<UserInfo> userList;
   @override
   State<MessageView> createState() => _MessageViewState();
 }
@@ -101,12 +101,12 @@ Route<T> slideRoute<T>(Widget page) {
   );
 }
 
-Widget messageViewItem(BuildContext context, List<UserMessage> userList) {
+Widget messageViewItem(BuildContext context, List<UserInfo> userList) {
   final theme = ShadTheme.of(context);
   return ListView.separated(
     itemCount: userList.length,
     itemBuilder: (context, index) {
-      UserMessage item = userList[index];
+      UserInfo item = userList[index];
       return LimitedBox(
         maxHeight: 100,
         child: ListTile(

@@ -52,7 +52,7 @@ class Mock {
       await loadMockRoutes();
     } catch (e) {
       // 读不到 asset 不该拦住调试：退化成只有内联路由
-      debugPrint('[Mock] 读取 $userListAsset 失败，仅启用内联路由: $e');
+      debugPrint('[Mock] 读取假数据 asset 失败，仅启用内联路由: $e');
     }
 
     final interceptor = MockInterceptor();

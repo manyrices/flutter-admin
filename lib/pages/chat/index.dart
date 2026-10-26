@@ -1,4 +1,4 @@
-import 'package:admin/api/user_message.dart';
+import 'package:admin/api/chat.dart';
 import 'package:admin/model/user_message.dart';
 import 'package:admin/pages/chat/chat_view.dart';
 import 'package:admin/widget/feed_placeholder.dart';
@@ -13,22 +13,16 @@ class MessagePage extends StatefulWidget {
 }
 
 class _MessageState extends State<MessagePage> {
-  late Future<List<UserMessage>> _userMessageList;
+  late Future<List<UserInfo>> _userInfoList;
 
   @override
   void initState() {
     super.initState();
-    _userMessageList = getUserMessage();
-  }
-
-  @override
-  void dispose() {
-    print('dispose');
-    super.dispose();
+    _userInfoList = getUserInfoList();
   }
 
   void _reload() => setState(() {
-    _userMessageList = getUserMessage();
+    _userInfoList = getUserInfoList();
   });
   @override
   Widget build(BuildContext context) {
@@ -42,7 +36,7 @@ class _MessageState extends State<MessagePage> {
             color: theme.colorScheme.secondary,
           ),
           child: FutureBuilder(
-            future: _userMessageList,
+            future: _userInfoList,
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
                 return const Center(child: CircularProgressIndicator());
