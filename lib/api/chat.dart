@@ -1,5 +1,6 @@
 import 'package:admin/config/fetch.dart';
-import 'package:admin/model/user_message.dart';
+import 'package:admin/model/chat.dart';
+import 'package:admin/model/user_info.dart';
 
 /// 拉取当前登录用户的资料。
 ///
@@ -13,8 +14,11 @@ Future<List<UserInfo>> getUserInfoList() async {
   if (list == null) {
     throw ApiException(-1, '用户信息为空');
   }
-  return list
-      .whereType<Map<String, dynamic>>()
-      .map(UserInfo.fromJson)
-      .toList();
+  return list.whereType<Map<String, dynamic>>().map(UserInfo.fromJson).toList();
+}
+
+Future<ChatSession> getChatSession() async {
+  final session = await Fetch.get<Map<String, dynamic>>('/chat/message');
+  if (session == null) throw ApiException(-1, '没有对话信息');
+  return ChatSession.fromJson(session);
 }
