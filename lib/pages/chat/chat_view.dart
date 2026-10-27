@@ -1,18 +1,18 @@
 import 'package:admin/config/store.dart';
-import 'package:admin/model/user_message.dart';
+import 'package:admin/model/user_info.dart';
 import 'package:admin/pages/chat/chat_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class MessageView extends StatefulWidget {
-  const MessageView({super.key, required this.userList});
+class ChatView extends StatefulWidget {
+  const ChatView({super.key, required this.userList});
 
   final List<UserInfo> userList;
   @override
-  State<MessageView> createState() => _MessageViewState();
+  State<ChatView> createState() => _ChatViewState();
 }
 
-class _MessageViewState extends State<MessageView> {
+class _ChatViewState extends State<ChatView> {
   String _query = '';
 
   @override
@@ -26,7 +26,7 @@ class _MessageViewState extends State<MessageView> {
                 (item) => (item.nickname ?? '').toLowerCase().contains(keyword),
               )
               .toList();
-    // 嵌套 Navigator：列表项的跳转只发生在 MessageView 内部，
+    // 嵌套 Navigator：列表项的跳转只发生在 ChatView 内部，
     // 不会 push 到 MainApp 的根导航器上。
     // 用 pages 而不是 onGenerateRoute：列表页直接作为页面 child，
     // 外层 setState / 主题切换时能跟着重建；
@@ -70,7 +70,7 @@ class _MessageViewState extends State<MessageView> {
                       style: TextStyle(color: colorTheme.mutedForeground),
                     ),
                   )
-                : messageViewItem(context, filtered),
+                : chatViewItem(context, filtered),
           ),
         ),
       ],
@@ -101,7 +101,7 @@ Route<T> slideRoute<T>(Widget page) {
   );
 }
 
-Widget messageViewItem(BuildContext context, List<UserInfo> userList) {
+Widget chatViewItem(BuildContext context, List<UserInfo> userList) {
   final theme = ShadTheme.of(context);
   return ListView.separated(
     itemCount: userList.length,

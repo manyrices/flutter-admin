@@ -1,6 +1,7 @@
 import 'package:admin/config/store.dart';
-import 'package:admin/model/user_message.dart';
+import 'package:admin/model/user_info.dart';
 import 'package:admin/pages/chat/chat_input.dart';
+import 'package:admin/pages/chat/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -39,7 +40,10 @@ class _MessageScaffoldState extends State<MessageScaffold> {
       ),
       body: Container(
         decoration: BoxDecoration(color: colorTheme.secondary),
-        child: Center(child: Text('hello')),
+        child: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: ChatMessageList(),
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(color: colorTheme.secondary),

@@ -1,5 +1,5 @@
 import 'package:admin/api/chat.dart';
-import 'package:admin/model/user_message.dart';
+import 'package:admin/model/user_info.dart';
 import 'package:admin/pages/chat/chat_view.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +48,7 @@ class _MessageState extends State<MessagePage> {
               if (userList.isEmpty) {
                 return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
               }
-              return MessageView(userList: userList);
+              return ChatView(userList: userList);
             },
           ),
         ),
