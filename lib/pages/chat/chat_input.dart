@@ -48,11 +48,10 @@ class _MessageInputState extends State<MessageInput> {
   }
 
   void _toggleEmojiPanel() {
-    if (!_isExpanded.value) {
-      _isExpanded.value = true;
-    }
+    final expand = !_isExpanded.value;
+    _isExpanded.value = expand;
     // 展开时把焦点交给面板（收起软键盘）；收起时还给输入框（重新弹出软键盘）
-    (_isExpanded.value ? _panelFocusNode : _inputFocusNode).requestFocus();
+    (expand ? _panelFocusNode : _inputFocusNode).requestFocus();
   }
 
   @override

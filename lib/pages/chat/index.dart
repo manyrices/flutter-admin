@@ -9,10 +9,10 @@ class MessagePage extends StatefulWidget {
   const MessagePage({super.key});
 
   @override
-  State<MessagePage> createState() => _MessageState();
+  State<MessagePage> createState() => _MessagePageState();
 }
 
-class _MessageState extends State<MessagePage> {
+class _MessagePageState extends State<MessagePage> {
   late Future<List<UserInfo>> _userInfoList;
 
   @override
@@ -21,37 +21,33 @@ class _MessageState extends State<MessagePage> {
     _userInfoList = getUserInfoList();
   }
 
-  void _reload() => setState(() {
-    _userInfoList = getUserInfoList();
-  });
+  void _reload() {
+    setState(() => _userInfoList = getUserInfoList());
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: SizedBox(
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5.0),
-            color: theme.colorScheme.secondary,
-          ),
-          child: FutureBuilder(
-            future: _userInfoList,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
-              }
-              final userList = snapshot.data!;
-              if (userList.isEmpty) {
-                return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
-              }
-              return ChatView(userList: userList);
-            },
-          ),
-        ),
+    final colorScheme = ShadTheme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        color: colorScheme.secondary,
+      ),
+      child: FutureBuilder<List<UserInfo>>(
+        future: _userInfoList,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
+          }
+          final userList = snapshot.requireData;
+          if (userList.isEmpty) {
+            return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
+          }
+          return ChatView(userList: userList);
+        },
       ),
     );
   }

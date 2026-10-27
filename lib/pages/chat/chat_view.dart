@@ -1,6 +1,7 @@
-import 'package:admin/config/store.dart';
 import 'package:admin/model/user_info.dart';
+import 'package:admin/pages/chat/chat_close_button.dart';
 import 'package:admin/pages/chat/chat_scaffold.dart';
+import 'package:admin/widget/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -8,6 +9,7 @@ class ChatView extends StatefulWidget {
   const ChatView({super.key, required this.userList});
 
   final List<UserInfo> userList;
+
   @override
   State<ChatView> createState() => _ChatViewState();
 }
@@ -15,66 +17,101 @@ class ChatView extends StatefulWidget {
 class _ChatViewState extends State<ChatView> {
   String _query = '';
 
+  List<UserInfo> get _filteredUsers {
+    final keyword = _query.trim().toLowerCase();
+    if (keyword.isEmpty) return widget.userList;
+    return widget.userList
+        .where((user) => (user.nickname ?? '').toLowerCase().contains(keyword))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final colorTheme = ShadTheme.of(context).colorScheme;
-    final keyword = _query.trim().toLowerCase();
-    final filtered = keyword.isEmpty
-        ? widget.userList
-        : widget.userList
-              .where(
-                (item) => (item.nickname ?? '').toLowerCase().contains(keyword),
-              )
-              .toList();
-    // 嵌套 Navigator：列表项的跳转只发生在 ChatView 内部，
-    // 不会 push 到 MainApp 的根导航器上。
-    // 用 pages 而不是 onGenerateRoute：列表页直接作为页面 child，
-    // 外层 setState / 主题切换时能跟着重建；
-    // onGenerateRoute 里的 builder 闭包只在首次创建路由时执行一次，
-    // 会一直用旧的主题色和旧的过滤结果。
+    final colorScheme = ShadTheme.of(context).colorScheme;
+    // 嵌套 Navigator：列表项的跳转只发生在 ChatView 内部，不会 push 到根导航器。
+    // 用 pages 而不是 onGenerateRoute：列表页作为页面 child，搜索过滤、主题切换
+    // 等外层重建时能跟着更新；onGenerateRoute 的 builder 只在创建路由时执行一次。
     return Navigator(
       pages: [
         MaterialPage(
           child: Scaffold(
             appBar: AppBar(
-              backgroundColor: colorTheme.secondary,
-              title: Text('消息', style: TextStyle(color: colorTheme.primary)),
-              actions: [
-                MediaQuery.sizeOf(context).width >=
-                        ShadTheme.of(context).breakpoints.lg.value
-                    ? ShadIconButton.ghost(
-                        icon: Icon(LucideIcons.x),
-                        onPressed: () => layoutExpanded.value = false,
-                      )
-                    : SizedBox(),
-              ],
+              backgroundColor: colorScheme.secondary,
+              title: Text('消息', style: TextStyle(color: colorScheme.primary)),
+              actions: const [ChatCloseButton()],
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(52),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
                   child: ShadInput(
                     placeholder: const Text('搜索'),
-                    leading: Icon(LucideIcons.search, size: 16),
-                    decoration: ShadDecoration(color: colorTheme.background),
-                    onChanged: (value) => setState(() {
-                      _query = value;
-                    }),
+                    leading: const Icon(LucideIcons.search, size: 16),
+                    decoration: ShadDecoration(color: colorScheme.background),
+                    onChanged: (value) => setState(() => _query = value),
                   ),
                 ),
               ),
             ),
-            body: filtered.isEmpty
-                ? Center(
-                    child: Text(
-                      '没有找到相关信息',
-                      style: TextStyle(color: colorTheme.mutedForeground),
-                    ),
-                  )
-                : chatViewItem(context, filtered),
+            body: _ChatUserList(userList: _filteredUsers),
           ),
         ),
       ],
-      onDidRemovePage: (page) {},
+      onDidRemovePage: (_) {},
+    );
+  }
+}
+
+class _ChatUserList extends StatelessWidget {
+  const _ChatUserList({required this.userList});
+
+  final List<UserInfo> userList;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ShadTheme.of(context).colorScheme;
+    if (userList.isEmpty) {
+      return Center(
+        child: Text(
+          '没有找到相关信息',
+          style: TextStyle(color: colorScheme.mutedForeground),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: userList.length,
+      separatorBuilder: (_, _) => Divider(
+        height: 5,
+        thickness: 0.5,
+        indent: 70,
+        endIndent: 20,
+        color: colorScheme.mutedForeground,
+      ),
+      itemBuilder: (context, index) => _ChatUserTile(user: userList[index]),
+    );
+  }
+}
+
+class _ChatUserTile extends StatelessWidget {
+  const _ChatUserTile({required this.user});
+
+  final UserInfo user;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ShadTheme.of(context).colorScheme;
+    return ListTile(
+      contentPadding: const EdgeInsets.all(5),
+      leading: UserAvatar(avatar: user.avatarThumb, size: const Size(60, 60)),
+      title: Text(user.nickname ?? ''),
+      subtitle: Text(
+        '对方回复或关注你之前，只能发送一条文字消息，请礼貌发言，自觉遵守平台规范',
+        style: TextStyle(color: colorScheme.mutedForeground),
+        overflow: TextOverflow.ellipsis,
+      ),
+      onTap: () {
+        Navigator.of(context).push(slideRoute(MessageScaffold(user: user)));
+      },
     );
   }
 }
@@ -98,38 +135,5 @@ Route<T> slideRoute<T>(Widget page) {
         child: child,
       );
     },
-  );
-}
-
-Widget chatViewItem(BuildContext context, List<UserInfo> userList) {
-  final theme = ShadTheme.of(context);
-  return ListView.separated(
-    itemCount: userList.length,
-    itemBuilder: (context, index) {
-      UserInfo item = userList[index];
-      return LimitedBox(
-        maxHeight: 100,
-        child: ListTile(
-          onTap: () {
-            Navigator.push(context, slideRoute(MessageScaffold(user: item)));
-          },
-          contentPadding: EdgeInsets.all(5.0),
-          leading: ShadAvatar(item.avatarThumb?.urlList[0], size: Size(60, 60)),
-          title: Text(item.nickname!),
-          subtitle: Text(
-            '对方回复或关注你之前，只能发送一条文字消息，请礼貌发言，自觉遵守平台规范',
-            style: TextStyle(color: theme.colorScheme.mutedForeground),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      );
-    },
-    separatorBuilder: (context, index) => Divider(
-      height: 5,
-      thickness: .5,
-      indent: 70,
-      endIndent: 20,
-      color: theme.colorScheme.mutedForeground,
-    ),
   );
 }
