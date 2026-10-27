@@ -54,7 +54,6 @@ class Fetch {
   }) =>
       _request<T>(() => _dio.get(path, queryParameters: query, options: options),
           silent: silent);
-
   static Future<T?> post<T>(
     String path, {
     dynamic data,
