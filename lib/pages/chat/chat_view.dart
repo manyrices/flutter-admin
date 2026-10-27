@@ -102,7 +102,7 @@ class _ChatUserTile extends StatelessWidget {
     final colorScheme = ShadTheme.of(context).colorScheme;
     return ListTile(
       contentPadding: const EdgeInsets.all(5),
-      leading: UserAvatar(avatar: user.avatarThumb, size: const Size(60, 60)),
+      leading: UserAvatar(avatar: user.avatarSmall, size: const Size(60, 60)),
       title: Text(user.nickname ?? ''),
       subtitle: Text(
         '对方回复或关注你之前，只能发送一条文字消息，请礼貌发言，自觉遵守平台规范',

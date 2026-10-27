@@ -124,7 +124,7 @@ class EmojiPanel extends StatelessWidget {
         duration: _panelDuration,
         curve: Curves.easeOutCubic,
         height: expanded ? _panelHeight : 0,
-        child: OverflowBox(
+        child: !expanded? const SizedBox.shrink() : OverflowBox(
           alignment: Alignment.topCenter,
           // 关键：给子级固定约束，动画期间 Grid 不再重排
           minHeight: _panelHeight,

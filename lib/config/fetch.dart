@@ -28,7 +28,7 @@ class ApiException implements Exception {
 class Fetch {
   Fetch._();
 
-  static const String baseUrl = 'http://localhost';
+  static const String baseUrl = 'http://127.0.0.1:3000/api';
 
   static final Dio _dio = Dio(
     BaseOptions(
@@ -101,6 +101,9 @@ class Fetch {
       final apiError = _toApiException(e);
       if (!silent) Message.error(apiError.message);
       throw apiError;
+    } catch (error) {
+      if (!silent) Message.error('请求异常: $error');
+      throw ApiException(-1, error.toString());
     }
   }
 

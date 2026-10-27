@@ -20,7 +20,16 @@ class MessageScaffold extends StatelessWidget {
           children: [
             UserAvatar(avatar: user.avatarThumb),
             const SizedBox(width: 20),
-            Text(user.nickname ?? '', style: const TextStyle(fontSize: 16)),
+            // Row 给非 flex 子项的是无限宽约束，Text 永远判定不了“溢出”。
+            // 包一层 Flexible 才能拿到有限宽度，ellipsis 才会真正生效。
+            Flexible(
+              child: Text(
+                user.nickname ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
           ],
         ),
         actions: const [ChatCloseButton()],

@@ -13,7 +13,7 @@ class FeedPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, style: const TextStyle(color: Colors.white70)),
+          Text(text, style: TextStyle(color: ShadTheme.of(context).colorScheme.mutedForeground)),
           const SizedBox(height: 12),
           ShadButton.secondary(onPressed: onRetry, child: const Text('重试')),
         ],

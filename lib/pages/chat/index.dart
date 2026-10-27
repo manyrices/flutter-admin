@@ -40,6 +40,7 @@ class _MessagePageState extends State<MessagePage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
+            // FutureBuilder 会把 Future 的错误吞进 snapshot，不主动打就看不到
             return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
           }
           final userList = snapshot.requireData;

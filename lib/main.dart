@@ -11,7 +11,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppStorage.init();
   // 本地假数据，只在 kDebugMode 下生效，release 包里是空操作
-  await Mock.enable();
+  Mock.disable();
   runApp(const MainApp());
 }
 
