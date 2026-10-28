@@ -81,6 +81,8 @@ class _VideoFeedState extends State<_VideoFeed> {
   final _current = ValueNotifier<int>(0);
 
   final _carousel = CarouselSliderController();
+  // 首次加载视频暂停播放
+  bool _initPlaying = false;
 
   Timer? _wheelCooldownTimer;
   bool _wheelLocked = false;
@@ -155,7 +157,10 @@ class _VideoFeedState extends State<_VideoFeed> {
             enableInfiniteScroll: true,
             scrollDirection: Axis.vertical,
             // 越过半页就切播放权：旧页立即暂停，不会和新页叠着出声
-            onPageChanged: (index, reason) => _current.value = index,
+            onPageChanged: (index, reason) {
+              _current.value = index;
+              _initPlaying = true;
+            },
           ),
           itemBuilder: (context, index, realIndex) => Listener(
             // opaque 让整个 item 都参与命中测试，滚轮落在画面任意位置都算数
@@ -170,7 +175,7 @@ class _VideoFeedState extends State<_VideoFeed> {
                   // 带上 key：翻页时保证控制器跟着 URL 走，而不是被复用给下一个视频
                   key: ValueKey(widget.urls[index]),
                   url: widget.urls[index],
-                  playing: index == current,
+                  playing: _initPlaying && (index == current),
                 ),
               ),
             ),
