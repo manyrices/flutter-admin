@@ -1,3 +1,4 @@
+import 'package:admin/api/chat.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -77,7 +78,11 @@ class _MessageInputState extends State<MessageInput> {
                   LucideIcons.sendHorizontal,
                   color: colorTheme.mutedForeground,
                 ),
-                onPressed: () {},
+                onPressed: () {
+                  sendMessage(_inputController.text).then((res) {
+                    _inputController.clear();
+                  });
+                },
               ),
             ],
           ),
@@ -124,29 +129,31 @@ class EmojiPanel extends StatelessWidget {
         duration: _panelDuration,
         curve: Curves.easeOutCubic,
         height: expanded ? _panelHeight : 0,
-        child: !expanded? const SizedBox.shrink() : OverflowBox(
-          alignment: Alignment.topCenter,
-          // 关键：给子级固定约束，动画期间 Grid 不再重排
-          minHeight: _panelHeight,
-          maxHeight: _panelHeight,
-          child: Focus(
-            focusNode: focusNode,
-            onFocusChange: (value) {
-              if (!value) onCollapse();
-            },
-            child: RepaintBoundary(
-              child: _EmojiGrid(controller: inputController),
-            ),
-          ),
-        ),
+        child: !expanded
+            ? const SizedBox.shrink()
+            : OverflowBox(
+                alignment: Alignment.topCenter,
+                // 关键：给子级固定约束，动画期间 Grid 不再重排
+                minHeight: _panelHeight,
+                maxHeight: _panelHeight,
+                child: Focus(
+                  focusNode: focusNode,
+                  onFocusChange: (value) {
+                    if (!value) onCollapse();
+                  },
+                  child: RepaintBoundary(
+                    child: _EmojiGrid(controller: inputController, onCollapse :onCollapse),
+                  ),
+                ),
+              ),
       ),
     );
   }
 }
 
 class _EmojiGrid extends StatelessWidget {
-  const _EmojiGrid({required this.controller});
-
+  const _EmojiGrid({required this.controller, required this.onCollapse});
+  final VoidCallback onCollapse;
   final TextEditingController controller;
 
   @override
@@ -198,6 +205,12 @@ class _EmojiGrid extends StatelessWidget {
                 const SizedBox(width: 2),
                 ShadIconButton.ghost(
                   icon: const Icon(LucideIcons.sendHorizontal),
+                  onPressed: () {
+                    sendMessage(controller.text).then((res) {
+                      onCollapse();
+                      controller.clear();
+                    });
+                  },
                 ),
               ],
             ),

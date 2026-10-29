@@ -30,6 +30,9 @@ class Fetch {
 
   static const String baseUrl = 'http://127.0.0.1:3000/api';
 
+  /// WebSocket 地址，由 [baseUrl] 推导（http -> ws，https -> wss）
+  static String get wsBaseUrl => baseUrl.replaceFirst('http', 'ws');
+
   static final Dio _dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,

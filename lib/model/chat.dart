@@ -1,4 +1,3 @@
-
 // ============================================================
 // 枚举
 // ============================================================
@@ -7,11 +6,11 @@ import 'dart:convert';
 
 /// 消息发送状态
 enum MessageStatus {
-  sending,   // 发送中
-  sent,      // 已发送
+  sending, // 发送中
+  sent, // 已发送
   delivered, // 已送达
-  read,      // 已读
-  failed;    // 发送失败
+  read, // 已读
+  failed; // 发送失败
 
   static MessageStatus fromString(String? value) {
     return MessageStatus.values.firstWhere(
@@ -280,14 +279,14 @@ class TextMessage extends ChatMessage {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'senderId': senderId,
-        'timestamp': timestamp,
-        'status': status.name,
-        'replyToId': replyToId,
-        'payload': {'text': payload.text},
-      };
+    'id': id,
+    'type': type,
+    'senderId': senderId,
+    'timestamp': timestamp,
+    'status': status.name,
+    'replyToId': replyToId,
+    'payload': {'text': payload.text},
+  };
 }
 
 /// 图片消息
@@ -319,20 +318,20 @@ class ImageMessage extends ChatMessage {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'senderId': senderId,
-        'timestamp': timestamp,
-        'status': status.name,
-        'replyToId': replyToId,
-        'payload': {
-          'url': payload.url,
-          'localPath': payload.localPath,
-          'width': payload.width,
-          'height': payload.height,
-          'thumbUrl': payload.thumbUrl,
-        },
-      };
+    'id': id,
+    'type': type,
+    'senderId': senderId,
+    'timestamp': timestamp,
+    'status': status.name,
+    'replyToId': replyToId,
+    'payload': {
+      'url': payload.url,
+      'localPath': payload.localPath,
+      'width': payload.width,
+      'height': payload.height,
+      'thumbUrl': payload.thumbUrl,
+    },
+  };
 }
 
 /// Emoji 消息
@@ -364,14 +363,14 @@ class EmojiMessage extends ChatMessage {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'senderId': senderId,
-        'timestamp': timestamp,
-        'status': status.name,
-        'replyToId': replyToId,
-        'payload': {'code': payload.code, 'label': payload.label},
-      };
+    'id': id,
+    'type': type,
+    'senderId': senderId,
+    'timestamp': timestamp,
+    'status': status.name,
+    'replyToId': replyToId,
+    'payload': {'code': payload.code, 'label': payload.label},
+  };
 }
 
 /// 系统消息（如"你撤回了一条消息"）
@@ -383,7 +382,7 @@ class SystemMessage extends ChatMessage {
     required super.timestamp,
     required super.status,
     required this.payload,
-  })  : super(type: 'system', senderId: 'system');
+  }) : super(type: 'system', senderId: 'system');
 
   factory SystemMessage.fromJson(
     Map<String, dynamic> json,
@@ -399,13 +398,13 @@ class SystemMessage extends ChatMessage {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'senderId': senderId,
-        'timestamp': timestamp,
-        'status': status.name,
-        'payload': {'text': payload.text},
-      };
+    'id': id,
+    'type': type,
+    'senderId': senderId,
+    'timestamp': timestamp,
+    'status': status.name,
+    'payload': {'text': payload.text},
+  };
 }
 
 /// 日期分隔条目（渲染为列表中的独立项，不是真实消息）
@@ -416,7 +415,11 @@ class DateHeaderMessage extends ChatMessage {
     required super.id,
     required super.timestamp,
     required this.payload,
-  })  : super(type: 'date_header', senderId: 'system', status: MessageStatus.sent);
+  }) : super(
+         type: 'date_header',
+         senderId: 'system',
+         status: MessageStatus.sent,
+       );
 
   factory DateHeaderMessage.fromJson(
     Map<String, dynamic> json,
@@ -431,11 +434,11 @@ class DateHeaderMessage extends ChatMessage {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'timestamp': timestamp,
-        'payload': {'label': payload.label},
-      };
+    'id': id,
+    'type': type,
+    'timestamp': timestamp,
+    'payload': {'label': payload.label},
+  };
 }
 
 // ============================================================
@@ -476,9 +479,7 @@ class ChatSession {
 
   /// 解析原始 JSON 字符串
   factory ChatSession.fromRawJson(String raw) {
-    return ChatSession.fromJson(
-      jsonDecode(raw) as Map<String, dynamic>,
-    );
+    return ChatSession.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
   /// 判断某条消息是否由当前用户发送
@@ -499,9 +500,7 @@ class ChatSession {
       conversation: conversation,
       currentUserId: currentUserId,
       paging: paging,
-      messages: messages
-          .map((m) => m.id == updated.id ? updated : m)
-          .toList(),
+      messages: messages.map((m) => m.id == updated.id ? updated : m).toList(),
     );
   }
 }
