@@ -1,4 +1,5 @@
 import 'package:admin/api/chat.dart';
+import 'package:admin/pages/chat/chat_data.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -38,7 +39,7 @@ class _MessageInputState extends State<MessageInput> {
   final FocusNode _panelFocusNode = FocusNode();
   final ValueNotifier<bool> _isExpanded = ValueNotifier(false);
   final TextEditingController _inputController = TextEditingController();
-
+  final chatData = ChatData.instance;
   @override
   void dispose() {
     _inputFocusNode.dispose();
@@ -79,9 +80,7 @@ class _MessageInputState extends State<MessageInput> {
                   color: colorTheme.mutedForeground,
                 ),
                 onPressed: () {
-                  sendMessage(_inputController.text).then((res) {
-                    _inputController.clear();
-                  });
+                  chatData.sendTextMessage(_inputController.text, ()=> _inputController.clear());
                 },
               ),
             ],
@@ -206,7 +205,7 @@ class _EmojiGrid extends StatelessWidget {
                 ShadIconButton.ghost(
                   icon: const Icon(LucideIcons.sendHorizontal),
                   onPressed: () {
-                    sendMessage(controller.text).then((res) {
+                    ChatData.instance.sendTextMessage(controller.text, () {
                       onCollapse();
                       controller.clear();
                     });
