@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:admin/api/chat.dart';
+import 'package:admin/config/fetch.dart';
 import 'package:admin/model/chat.dart';
 import 'package:flutter/widgets.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -10,7 +11,7 @@ class ChatData {
   ChatData._();
   static final ChatData instance = ChatData._();
   
-  ValueNotifier<bool> isReady = ValueNotifier(false);
+  ValueNotifier<bool> isReady = ValueNotifier(true);
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _sub;
   late ChatSession _session;
@@ -20,8 +21,8 @@ class ChatData {
     isReady.value = false;
     disconnect();
     _session = await getChatSession();
-    messages.value = _session.messages.reversed.toList();
     isReady.value = true;
+    messages.value = _session.messages.reversed.toList();
     _channel = WebSocketChannel.connect(chatWebSocketUri);
     _sub = _channel?.stream.listen(
       (raw) {
@@ -56,8 +57,15 @@ class ChatData {
   }
 
   void sendTextMessage(String text, VoidCallback callBack) async {
-    final message = await sendMessage(text);
-    messages.value = [message, ...messages.value];
-    callBack();
+    try {
+      isReady.value = false;
+      final message = await sendMessage(text);
+      messages.value = [message, ...messages.value];
+      callBack();
+      isReady.value = true;
+    } catch(err){
+      ApiException(-1, err.toString());
+      isReady.value = true;
+    }
   }
 }

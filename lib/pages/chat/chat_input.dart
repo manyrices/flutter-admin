@@ -74,14 +74,20 @@ class _MessageInputState extends State<MessageInput> {
                 ),
                 onPressed: _toggleEmojiPanel,
               ),
-              ShadIconButton.ghost(
-                icon: Icon(
-                  LucideIcons.sendHorizontal,
-                  color: colorTheme.mutedForeground,
-                ),
-                onPressed: () {
-                  chatData.sendTextMessage(_inputController.text, ()=> _inputController.clear());
-                },
+              ValueListenableBuilder(
+                valueListenable: chatData.isReady,
+                builder: (context, value, child) {
+                  return ShadIconButton.ghost(
+                    enabled: value,
+                    icon: Icon(
+                      LucideIcons.sendHorizontal,
+                      color: colorTheme.mutedForeground,
+                    ),
+                    onPressed: () {
+                      chatData.sendTextMessage(_inputController.text, ()=> _inputController.clear());
+                    },
+                  );
+                }
               ),
             ],
           ),
@@ -154,10 +160,10 @@ class _EmojiGrid extends StatelessWidget {
   const _EmojiGrid({required this.controller, required this.onCollapse});
   final VoidCallback onCollapse;
   final TextEditingController controller;
-
   @override
   Widget build(BuildContext context) {
     final colorTheme = ShadTheme.of(context).colorScheme;
+    final chatData = ChatData.instance;
     return Stack(
       alignment: .center,
       children: [
@@ -202,14 +208,19 @@ class _EmojiGrid extends StatelessWidget {
                   onPressed: () => controller.deleteBackward(),
                 ),
                 const SizedBox(width: 2),
-                ShadIconButton.ghost(
-                  icon: const Icon(LucideIcons.sendHorizontal),
-                  onPressed: () {
-                    ChatData.instance.sendTextMessage(controller.text, () {
-                      onCollapse();
-                      controller.clear();
-                    });
-                  },
+                ValueListenableBuilder(
+                  valueListenable: chatData.isReady,
+                  builder: (context, value, child) {
+                    return ShadIconButton.ghost(
+                      icon: const Icon(LucideIcons.sendHorizontal),
+                      onPressed: () {
+                        chatData.sendTextMessage(controller.text, () {
+                          onCollapse();
+                          controller.clear();
+                        });
+                      },
+                    );
+                  }
                 ),
               ],
             ),
