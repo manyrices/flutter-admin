@@ -3,6 +3,7 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  better_player_linux
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

@@ -1,4 +1,3 @@
-import 'package:admin/api/chat.dart';
 import 'package:admin/pages/chat/chat_data.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -59,12 +58,16 @@ class _MessageInputState extends State<MessageInput> {
   @override
   Widget build(BuildContext context) {
     final colorTheme = ShadTheme.of(context).colorScheme;
+    
     return Column(
       mainAxisSize: .min,
       children: [
         ShadInput(
           controller: _inputController,
           focusNode: _inputFocusNode,
+          onSubmitted: (value) {
+            chatData.sendTextMessage(value, ()=> _inputController.clear());
+          },
           trailing: Row(
             children: [
               ShadIconButton.ghost(
