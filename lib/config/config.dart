@@ -5,7 +5,7 @@ import 'package:admin/pages/follow/index.dart';
 import 'package:admin/pages/live/index.dart';
 import 'package:admin/pages/mall/index.dart';
 import 'package:admin/pages/recommend/index.dart';
-import 'package:admin/pages/shopping_cart.dart';
+import 'package:admin/pages/order.dart';
 import 'package:admin/pages/user.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -27,7 +27,7 @@ class NavInfo {
 List<NavInfo> tabList = [
   NavInfo( name: "首页", icon: LucideIcons.home, link: '/', sourceBuilder: HomePage(),),
   NavInfo( name: "消息", icon: LucideIcons.messageCircleMore, link: '/message', sourceBuilder: MessagePage(), ),
-  NavInfo( name: "订单", icon: LucideIcons.shoppingCart, link: '/shoppingCart', sourceBuilder: ShoppingCartPage(), ),
+  NavInfo( name: "订单", icon: LucideIcons.shoppingCart, link: '/shoppingCart', sourceBuilder: OrderPage(), ),
   NavInfo( name: "我的", icon: LucideIcons.userRound, link: '/user', sourceBuilder: UserPage(), ),
 ];
 

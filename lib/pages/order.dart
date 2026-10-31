@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class ShoppingCartPage extends StatelessWidget {
-  const ShoppingCartPage({super.key});
+class OrderPage extends StatelessWidget {
+  const OrderPage({super.key});
 
   @override
   Widget build(BuildContext context) {

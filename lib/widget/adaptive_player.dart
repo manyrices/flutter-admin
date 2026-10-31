@@ -1,3 +1,4 @@
+import 'package:admin/widget/live_seek_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:better_player/better_player.dart';
 
@@ -11,9 +12,11 @@ class AdaptivePlayer extends StatefulWidget {
     this.fit = BoxFit.contain,
     // 父容器高度无约束（如放在 Column 里）时使用的兜底外框比例
     this.fallbackAspectRatio = 16 / 9,
+    this.live = false,
   });
 
   final String url;
+  final bool live;
 
   /// 是否播放。视频流里只有当前页传 true，翻页时由父级切换，
   /// 否则相邻两页会同时出声。
@@ -32,6 +35,11 @@ class _AdaptivePlayerState extends State<AdaptivePlayer> {
   @override
   void initState() {
     super.initState();
+    // 直播源交给补丁层处理：better_player 会把播放器的内部 seek 再 seek
+    // 回去一次，直播上会表现为画面一帧一帧往回闪，详见 live_seek_guard.dart。
+    if (widget.live) {
+      registerLiveUrl(widget.url);
+    }
     _controller = BetterPlayerController(
       PlayerConfiguration(
         aspectRatio: widget.fallbackAspectRatio,
@@ -41,7 +49,10 @@ class _AdaptivePlayerState extends State<AdaptivePlayer> {
         // autoPlay 是 better_player 在初始化完成后自己触发的。
         autoPlay: widget.playing,
       ),
-      betterPlayerDataSource: PlayerDataSource.network(widget.url),
+      betterPlayerDataSource: PlayerDataSource.network(
+        widget.url,
+        liveStream: widget.live,
+      ),
     )..addEventsListener(_onPlayerEvent);
   }
 
@@ -64,6 +75,7 @@ class _AdaptivePlayerState extends State<AdaptivePlayer> {
   void _syncPlayback() {
     // play()/pause() 在引擎未就绪时会抛 StateError，等 initialized 事件再补
     if (!_controller.isInitialized) return;
+    if (widget.live) _controller.setVolume(0);
     if (widget.playing) {
       _controller.play();
     } else {
