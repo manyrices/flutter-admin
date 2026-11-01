@@ -60,16 +60,15 @@ class ChatData {
     unawaited(_channel?.sink.close());
     _channel = null;
   }
-
-  void sendTextMessage(String text, VoidCallback callBack) async {
+  void sendMessage(String text, VoidCallback? callBack) async {
     final normalized = text.trim();
     // 检查与置位之间不能有 await，否则并发调用会同时通过
     if (normalized.isEmpty || !isReady.value) return;
     isReady.value = false;
     try {
-      final message = await sendMessage(normalized);
+      final message = await sendChatMessage(normalized);
       messages.value = [message, ...messages.value];
-      callBack();
+      if (callBack != null) callBack();
     } catch (error, stackTrace) {
       // Fetch 已通过 Message.error 提示用户，这里记录完整错误避免被静默吞掉；
       // 输入框未被清空，用户可直接重试

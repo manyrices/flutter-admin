@@ -1,7 +1,8 @@
 import 'package:admin/model/user_info.dart';
 import 'package:admin/pages/chat/chat_close_button.dart';
-import 'package:admin/pages/chat/chat_input.dart';
+import 'package:admin/pages/chat/chat_data.dart';
 import 'package:admin/pages/chat/chat_message.dart';
+import 'package:admin/widget/message_input.dart';
 import 'package:admin/widget/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -42,7 +43,10 @@ class MessageScaffold extends StatelessWidget {
       bottomNavigationBar: Container(
         color: colorScheme.secondary,
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 20),
-        child: const MessageInput(),
+        child: MessageInput(
+          onSend: (text, clear) => ChatData.instance.sendMessage(text, clear),
+          sendEnabled: ChatData.instance.isReady,
+        ),
       ),
     );
   }

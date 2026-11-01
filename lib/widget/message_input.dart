@@ -1,33 +1,44 @@
-import 'package:admin/pages/chat/chat_data.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 const double _panelHeight = 300;
 const Duration _panelDuration = Duration(milliseconds: 220);
 
-// dart format off
-const List<String> _emojis = [
-  '😀', '😁', '😂', '🤣', '😃', '😄', '😅', '😆',
-  '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗',
-  '😙', '🥲', '😚', '🙂', '🤗', '🤩', '🤔', '🤨',
-  '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮',
-  '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛',
-  '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃',
-  '😲', '🙁', '😖', '😞', '😟', '😤', '😢', '😭',
-  '😦', '😧', '😨', '😩', '🤯', '😬', '😰', '😱',
-  '🥵', '🥶', '😳', '🤪', '😵', '🥴', '😠', '😡',
-  '🤬', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '😇',
-  '🥳', '🥺', '🤠', '🤡', '🤫', '🤭', '🧐', '🤓',
-  '👻', '💀', '👽', '🤖', '💩', '👍', '👎', '👏',
-  '🙏', '💪', '❤️', '🧡', '💛', '💚', '💙', '💜',
-  '🔥', '✨', '🎉', '🎊', '🎁', '🌹', '🌸', '🌟',
-  '🍔', '🍟', '🍕', '🍜', '🍣', '🍰', '🍺', '☕',
-  '⚽', '🏀', '🎮', '🎵', '✈️', '🚗', '📱', '💻',
-];
-// dart format on
+/// 发送回调。
+///
+/// [text] 为输入框原始内容；发送成功后调用 [clearInput] 清空输入框，
+/// 失败时不要调用，方便用户直接重试。
+typedef MessageSendCallback = void Function(String text, VoidCallback clearInput);
 
+/// 通用消息输入框：输入框 + 表情面板。
+///
+/// 不依赖具体业务数据源，聊天、直播等场景通过 [onSend] 自行接入：
+/// ```dart
+/// MessageInput(
+///   onSend: (text, clear) => ChatData.instance.sendMessage(text, clear),
+///   sendEnabled: ChatData.instance.isReady,
+/// )
+/// ```
 class MessageInput extends StatefulWidget {
-  const MessageInput({super.key});
+  const MessageInput({
+    super.key,
+    required this.onSend,
+    this.sendEnabled,
+    this.placeholder = '发送消息',
+    this.controller,
+  });
+
+  /// 发送回调，输入框回车与发送按钮都会调用它。
+  final MessageSendCallback onSend;
+
+  /// 发送按钮是否可用；为 null 时始终可用（仍会拦截空内容）。
+  final ValueListenable<bool>? sendEnabled;
+
+  final String placeholder;
+
+  /// 外部控制器；为 null 时组件内部自行创建并负责销毁。
+  final TextEditingController? controller;
 
   @override
   State<MessageInput> createState() => _MessageInputState();
@@ -37,14 +48,29 @@ class _MessageInputState extends State<MessageInput> {
   final FocusNode _inputFocusNode = FocusNode();
   final FocusNode _panelFocusNode = FocusNode();
   final ValueNotifier<bool> _isExpanded = ValueNotifier(false);
-  final TextEditingController _inputController = TextEditingController();
-  final chatData = ChatData.instance;
+
+  TextEditingController? _ownedController;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownedController ??= TextEditingController());
+
+  @override
+  void didUpdateWidget(covariant MessageInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // 外部接管或更换控制器后，销毁组件自己创建的那个
+    if (widget.controller != oldWidget.controller &&
+        oldWidget.controller == null) {
+      _ownedController?.dispose();
+      _ownedController = null;
+    }
+  }
+
   @override
   void dispose() {
     _inputFocusNode.dispose();
     _panelFocusNode.dispose();
     _isExpanded.dispose();
-    _inputController.dispose();
+    _ownedController?.dispose();
     super.dispose();
   }
 
@@ -55,19 +81,25 @@ class _MessageInputState extends State<MessageInput> {
     (expand ? _panelFocusNode : _inputFocusNode).requestFocus();
   }
 
+  void _send(TextEditingController controller) {
+    final text = controller.text;
+    // 与数据层保持同样的前置检查，空内容或未就绪时不触发发送
+    if (text.trim().isEmpty || !(widget.sendEnabled?.value ?? true)) return;
+    widget.onSend(text, controller.clear);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorTheme = ShadTheme.of(context).colorScheme;
-    
+    final controller = _controller;
+
     return Column(
       mainAxisSize: .min,
       children: [
         ShadInput(
-          controller: _inputController,
+          controller: controller,
           focusNode: _inputFocusNode,
-          onSubmitted: (value) {
-            chatData.sendTextMessage(value, ()=> _inputController.clear());
-          },
+          onSubmitted: (_) => _send(controller),
           trailing: Row(
             children: [
               ShadIconButton.ghost(
@@ -77,24 +109,10 @@ class _MessageInputState extends State<MessageInput> {
                 ),
                 onPressed: _toggleEmojiPanel,
               ),
-              ValueListenableBuilder(
-                valueListenable: chatData.isReady,
-                builder: (context, value, child) {
-                  return ShadIconButton.ghost(
-                    enabled: value,
-                    icon: Icon(
-                      LucideIcons.sendHorizontal,
-                      color: colorTheme.mutedForeground,
-                    ),
-                    onPressed: () {
-                      chatData.sendTextMessage(_inputController.text, ()=> _inputController.clear());
-                    },
-                  );
-                }
-              ),
+              _buildSendButton(colorTheme, controller),
             ],
           ),
-          placeholder: const Text('发送消息'),
+          placeholder: Text(widget.placeholder),
           decoration: ShadDecoration(
             color: colorTheme.background,
             border: null,
@@ -103,31 +121,64 @@ class _MessageInputState extends State<MessageInput> {
         ValueListenableBuilder<bool>(
           valueListenable: _isExpanded,
           builder: (context, expanded, _) {
-            return EmojiPanel(
+            return _EmojiPanel(
               focusNode: _panelFocusNode,
               expanded: expanded,
               onCollapse: () => _isExpanded.value = false,
-              inputController: _inputController,
+              onSend: widget.onSend,
+              sendEnabled: widget.sendEnabled,
+              inputController: controller,
             );
           },
         ),
       ],
     );
   }
+
+  /// 输入内容与就绪状态共同决定按钮是否可用
+  Widget _buildSendButton(
+    ShadColorScheme colorTheme,
+    TextEditingController controller,
+  ) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final hasText = value.text.trim().isNotEmpty;
+        Widget buildButton(bool ready) => ShadIconButton.ghost(
+          enabled: ready && hasText,
+          icon: Icon(
+            LucideIcons.sendHorizontal,
+            color: colorTheme.mutedForeground,
+          ),
+          onPressed: () => _send(controller),
+        );
+
+        final sendEnabled = widget.sendEnabled;
+        if (sendEnabled == null) return buildButton(true);
+        return ValueListenableBuilder<bool>(
+          valueListenable: sendEnabled,
+          builder: (context, ready, _) => buildButton(ready),
+        );
+      },
+    );
+  }
 }
 
-class EmojiPanel extends StatelessWidget {
-  const EmojiPanel({
-    super.key,
+class _EmojiPanel extends StatelessWidget {
+  const _EmojiPanel({
     required this.focusNode,
     required this.expanded,
     required this.onCollapse,
+    required this.onSend,
+    required this.sendEnabled,
     required this.inputController,
   });
 
   final FocusNode focusNode;
   final bool expanded;
   final VoidCallback onCollapse;
+  final MessageSendCallback onSend;
+  final ValueListenable<bool>? sendEnabled;
   final TextEditingController inputController;
 
   @override
@@ -150,7 +201,12 @@ class EmojiPanel extends StatelessWidget {
                     if (!value) onCollapse();
                   },
                   child: RepaintBoundary(
-                    child: _EmojiGrid(controller: inputController, onCollapse :onCollapse),
+                    child: _EmojiGrid(
+                      controller: inputController,
+                      onCollapse: onCollapse,
+                      onSend: onSend,
+                      sendEnabled: sendEnabled,
+                    ),
                   ),
                 ),
               ),
@@ -160,13 +216,21 @@ class EmojiPanel extends StatelessWidget {
 }
 
 class _EmojiGrid extends StatelessWidget {
-  const _EmojiGrid({required this.controller, required this.onCollapse});
+  const _EmojiGrid({
+    required this.controller,
+    required this.onCollapse,
+    required this.onSend,
+    required this.sendEnabled,
+  });
+
   final VoidCallback onCollapse;
+  final MessageSendCallback onSend;
+  final ValueListenable<bool>? sendEnabled;
   final TextEditingController controller;
+
   @override
   Widget build(BuildContext context) {
     final colorTheme = ShadTheme.of(context).colorScheme;
-    final chatData = ChatData.instance;
     return Stack(
       alignment: .center,
       children: [
@@ -212,18 +276,19 @@ class _EmojiGrid extends StatelessWidget {
                 ),
                 const SizedBox(width: 2),
                 ValueListenableBuilder(
-                  valueListenable: chatData.isReady,
+                  valueListenable: sendEnabled ?? _alwaysReady,
                   builder: (context, value, child) {
                     return ShadIconButton.ghost(
+                      enabled: value,
                       icon: const Icon(LucideIcons.sendHorizontal),
                       onPressed: () {
-                        chatData.sendTextMessage(controller.text, () {
+                        onSend(controller.text, () {
                           onCollapse();
                           controller.clear();
                         });
                       },
                     );
-                  }
+                  },
                 ),
               ],
             ),
@@ -233,6 +298,9 @@ class _EmojiGrid extends StatelessWidget {
     );
   }
 }
+
+/// [sendEnabled] 为 null 时的占位通知源，避免在两处重复判断
+final ValueNotifier<bool> _alwaysReady = ValueNotifier(true);
 
 extension on TextEditingController {
   /// 删除光标前的一个字素簇（代理对、组合 emoji 整体算一个）；
@@ -288,3 +356,24 @@ extension on TextEditingController {
     );
   }
 }
+
+// dart format off
+const List<String> _emojis = [
+  '😀', '😁', '😂', '🤣', '😃', '😄', '😅', '😆',
+  '😉', '😊', '😋', '😎', '😍', '😘', '🥰', '😗',
+  '😙', '🥲', '😚', '🙂', '🤗', '🤩', '🤔', '🤨',
+  '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮',
+  '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛',
+  '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃',
+  '😲', '🙁', '😖', '😞', '😟', '😤', '😢', '😭',
+  '😦', '😧', '😨', '😩', '🤯', '😬', '😰', '😱',
+  '🥵', '🥶', '😳', '🤪', '😵', '🥴', '😠', '😡',
+  '🤬', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '😇',
+  '🥳', '🥺', '🤠', '🤡', '🤫', '🤭', '🧐', '🤓',
+  '👻', '💀', '👽', '🤖', '💩', '👍', '👎', '👏',
+  '🙏', '💪', '❤️', '🧡', '💛', '💚', '💙', '💜',
+  '🔥', '✨', '🎉', '🎊', '🎁', '🌹', '🌸', '🌟',
+  '🍔', '🍟', '🍕', '🍜', '🍣', '🍰', '🍺', '☕',
+  '⚽', '🏀', '🎮', '🎵', '✈️', '🚗', '📱', '💻',
+];
+// dart format on

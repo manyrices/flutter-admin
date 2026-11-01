@@ -19,7 +19,7 @@ Future<ChatSession> getChatSession() async {
 /// 聊天实时消息 WebSocket 地址，与 HTTP 接口共用 host。
 Uri get chatWebSocketUri => Uri.parse('${Fetch.wsBaseUrl}/chat/ws');
 
-Future<ChatMessage> sendMessage(String text) async {
+Future<ChatMessage> sendChatMessage(String text) async {
   final normalized = text.trim();
   if (normalized.isEmpty) {
     throw ApiException(-1, '消息不能为空');
