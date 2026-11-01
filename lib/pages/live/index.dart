@@ -13,9 +13,14 @@ class LivePage extends StatelessWidget {
         Positioned.fill(child: liveDemo()),
         Positioned.fill(
           child: Align(
-            heightFactor: 0.45,
             alignment: Alignment.bottomLeft,
-            child: ScrollMessage(),
+            // 用 FractionallySizedBox 而不是 Align 的 factor：后者只按子级
+            // 尺寸收缩，Column 会按整屏高度布局，导致溢出且点击区域错位。
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              heightFactor: 0.45,
+              child: ScrollMessage(),
+            ),
           ),
         ),
       ],
@@ -63,25 +68,22 @@ class _ScrollMessageState extends State<StatefulWidget> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ValueListenableBuilder(
-          valueListenable: _req.messages,
-          builder: (context, value, child) {
-            return ListView.separated(
-              itemBuilder: (context, index) {
-                final LiveModel item = (value[index]);
-                return Row(
-                  mainAxisAlignment: .start,
-                  children: [
-                    Text(item.senderId),
-                    Text(':'),
-                    Text(item.payload.text),
-                  ],
-                );
-              },
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemCount: value.length,
-            );
-          },
+        // ListView 必须有确定高度，否则在 Column 里拿到无界约束会直接报错
+        Expanded(
+          child: ValueListenableBuilder<List<LiveModel>>(
+            valueListenable: _req.messages,
+            builder: (context, value, child) {
+              return ListView.separated(
+                reverse: true,
+                itemBuilder: (context, index) {
+                  final LiveModel item = (value[index]);
+                  return Text("${item.senderId}: ${item.payload.text}", style: TextStyle(color: Colors.white),); 
+                },
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemCount: value.length,
+              );
+            },
+          ),
         ),
         MessageInput(
           onSend: (text, clearInput) => _req.sendMessage(text, clearInput),

@@ -120,14 +120,37 @@ class _MessageInputState extends State<MessageInput> {
         ),
         ValueListenableBuilder<bool>(
           valueListenable: _isExpanded,
-          builder: (context, expanded, _) {
-            return _EmojiPanel(
-              focusNode: _panelFocusNode,
-              expanded: expanded,
-              onCollapse: () => _isExpanded.value = false,
-              onSend: widget.onSend,
-              sendEnabled: widget.sendEnabled,
-              inputController: controller,
+          // 面板内容不依赖展开状态，作为 child 只构建一次；
+          // 展开时不再重建/首次布局整张网格，动画不会被首帧开销卡住
+          child: Focus(
+            focusNode: _panelFocusNode,
+            onFocusChange: (value) {
+              if (!value) _isExpanded.value = false;
+            },
+            child: RepaintBoundary(
+              child: _EmojiGrid(
+                controller: controller,
+                onCollapse: () => _isExpanded.value = false,
+                onSend: widget.onSend,
+                sendEnabled: widget.sendEnabled,
+              ),
+            ),
+          ),
+          builder: (context, expanded, panel) {
+            return ClipRect(
+              child: AnimatedContainer(
+                duration: _panelDuration,
+                curve: Curves.easeOutCubic,
+                height: expanded ? _panelHeight : 0,
+                // 子级始终按固定高度布局，动画只改变外层高度，网格不会逐帧重排
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: _panelHeight,
+                  maxHeight: _panelHeight,
+                  // 内容常驻，收起时排除语义，避免读屏读到被裁掉的表情
+                  child: ExcludeSemantics(excluding: !expanded, child: panel),
+                ),
+              ),
             );
           },
         ),
@@ -160,57 +183,6 @@ class _MessageInputState extends State<MessageInput> {
           builder: (context, ready, _) => buildButton(ready),
         );
       },
-    );
-  }
-}
-
-class _EmojiPanel extends StatelessWidget {
-  const _EmojiPanel({
-    required this.focusNode,
-    required this.expanded,
-    required this.onCollapse,
-    required this.onSend,
-    required this.sendEnabled,
-    required this.inputController,
-  });
-
-  final FocusNode focusNode;
-  final bool expanded;
-  final VoidCallback onCollapse;
-  final MessageSendCallback onSend;
-  final ValueListenable<bool>? sendEnabled;
-  final TextEditingController inputController;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRect(
-      child: AnimatedContainer(
-        duration: _panelDuration,
-        curve: Curves.easeOutCubic,
-        height: expanded ? _panelHeight : 0,
-        child: !expanded
-            ? const SizedBox.shrink()
-            : OverflowBox(
-                alignment: Alignment.topCenter,
-                // 关键：给子级固定约束，动画期间 Grid 不再重排
-                minHeight: _panelHeight,
-                maxHeight: _panelHeight,
-                child: Focus(
-                  focusNode: focusNode,
-                  onFocusChange: (value) {
-                    if (!value) onCollapse();
-                  },
-                  child: RepaintBoundary(
-                    child: _EmojiGrid(
-                      controller: inputController,
-                      onCollapse: onCollapse,
-                      onSend: onSend,
-                      sendEnabled: sendEnabled,
-                    ),
-                  ),
-                ),
-              ),
-      ),
     );
   }
 }

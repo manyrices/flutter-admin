@@ -24,14 +24,16 @@ class LiveModel{
   final ({String text}) payload;
 
   factory LiveModel.fromJson(Map<String, dynamic> json) {
+    final payload = (json['payload'] as Map).cast<String, dynamic>();
     return LiveModel(
       id: json['id'] as String,
       type: json['type'] as String,
       senderId: json['senderId'] as String,
-      timestamp: json['timestamp'] as int,
-      replyToId: json['replyToId'] as String,
+      timestamp: (json['timestamp'] as num).toInt(),
+      // replyToId: json['replyToId'] as String,
       status: json['status'] as String,
-      payload: json['payload'] as ({String text}),
+      // 记录类型不能由 Map 强转得到，必须显式构造
+      payload: (text: payload['text'] as String? ?? ''),
     );
   }
 }
@@ -57,7 +59,7 @@ class LiveData {
         onDone: () => debugPrint('聊天 WebSocket 已关闭'),
       );
     } finally {
-      isReady.value = false;
+      isReady.value = true;
     }
   }
 
