@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -27,6 +28,10 @@ class MessageInput extends StatefulWidget {
     this.sendEnabled,
     this.placeholder = '发送消息',
     this.controller,
+    this.style,
+    this.cursorColor,
+    this.placeholderStyle,
+    this.decoration,
   });
 
   /// 发送回调，输入框回车与发送按钮都会调用它。
@@ -39,6 +44,18 @@ class MessageInput extends StatefulWidget {
 
   /// 外部控制器；为 null 时组件内部自行创建并负责销毁。
   final TextEditingController? controller;
+
+  /// 输入文字样式；为 null 时使用主题的默认样式。
+  final TextStyle? style;
+
+  /// 光标颜色；为 null 时使用主题的默认颜色。
+  final Color? cursorColor;
+
+  /// 占位文字样式；为 null 时使用主题的默认样式。
+  final TextStyle? placeholderStyle;
+
+  /// 输入框装饰；为 null 时使用主题背景色、无边框的默认外观。
+  final ShadDecoration? decoration;
 
   @override
   State<MessageInput> createState() => _MessageInputState();
@@ -86,6 +103,7 @@ class _MessageInputState extends State<MessageInput> {
     // 与数据层保持同样的前置检查，空内容或未就绪时不触发发送
     if (text.trim().isEmpty || !(widget.sendEnabled?.value ?? true)) return;
     widget.onSend(text, controller.clear);
+    _isExpanded.value = false;
   }
 
   @override
@@ -99,6 +117,7 @@ class _MessageInputState extends State<MessageInput> {
         ShadInput(
           controller: controller,
           focusNode: _inputFocusNode,
+          cursorColor: widget.cursorColor,
           onSubmitted: (_) => _send(controller),
           trailing: Row(
             children: [
@@ -112,11 +131,14 @@ class _MessageInputState extends State<MessageInput> {
               _buildSendButton(colorTheme, controller),
             ],
           ),
-          placeholder: Text(widget.placeholder),
-          decoration: ShadDecoration(
-            color: colorTheme.background,
-            border: null,
+          style: widget.style,
+          placeholder: Text(
+            widget.placeholder,
+            style: widget.placeholderStyle,
           ),
+          decoration:
+              widget.decoration ??
+              ShadDecoration(color: colorTheme.background, border: null),
         ),
         ValueListenableBuilder<bool>(
           valueListenable: _isExpanded,
@@ -206,28 +228,31 @@ class _EmojiGrid extends StatelessWidget {
     return Stack(
       alignment: .center,
       children: [
-        GridView.builder(
-          // 避免和页面里其他滚动视图争用 PrimaryScrollController
-          primary: false,
-          // 底部留出操作条的高度，避免遮住最后一排表情
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 56),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 8,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.0,
+        Container(
+          color: colorTheme.background,
+          child: GridView.builder(
+            // 避免和页面里其他滚动视图争用 PrimaryScrollController
+            primary: false,
+            // 底部留出操作条的高度，避免遮住最后一排表情
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 56),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 8,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.0,
+            ),
+            itemCount: _emojis.length,
+            itemBuilder: (context, index) {
+              final emoji = _emojis[index];
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => controller.insertAtCursor(emoji),
+                child: Center(
+                  child: Text(emoji, style: const TextStyle(fontSize: 20)),
+                ),
+              );
+            },
           ),
-          itemCount: _emojis.length,
-          itemBuilder: (context, index) {
-            final emoji = _emojis[index];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => controller.insertAtCursor(emoji),
-              child: Center(
-                child: Text(emoji, style: const TextStyle(fontSize: 20)),
-              ),
-            );
-          },
         ),
         Positioned.directional(
           bottom: 10,

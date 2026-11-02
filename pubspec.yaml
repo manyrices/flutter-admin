@@ -22,6 +22,8 @@ dependencies:
   better_player_windows: ^1.4.0
   better_player_web: ^1.3.1
   better_player_platform_interface: ^1.6.0
+  # Web 补丁层要用 Node.isConnected 检查 <video> 是否被全屏路由从 DOM 里带走
+  web: ^1.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

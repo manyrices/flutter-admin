@@ -2,6 +2,7 @@ import 'package:admin/pages/live/live_data.dart';
 import 'package:admin/widget/adaptive_player.dart';
 import 'package:admin/widget/message_input.dart';
 import 'package:flutter/material.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 class LivePage extends StatelessWidget {
   const LivePage({super.key});
@@ -16,10 +17,13 @@ class LivePage extends StatelessWidget {
             alignment: Alignment.bottomLeft,
             // 用 FractionallySizedBox 而不是 Align 的 factor：后者只按子级
             // 尺寸收缩，Column 会按整屏高度布局，导致溢出且点击区域错位。
-            child: FractionallySizedBox(
-              widthFactor: 0.5,
-              heightFactor: 0.45,
-              child: ScrollMessage(),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 60, left: 10),
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 0.45,
+                child: ScrollMessage(),
+              ),
             ),
           ),
         ),
@@ -73,14 +77,48 @@ class _ScrollMessageState extends State<StatefulWidget> {
           child: ValueListenableBuilder<List<LiveModel>>(
             valueListenable: _req.messages,
             builder: (context, value, child) {
-              return ListView.separated(
-                reverse: true,
-                itemBuilder: (context, index) {
-                  final LiveModel item = (value[index]);
-                  return Text("${item.senderId}: ${item.payload.text}", style: TextStyle(color: Colors.white),); 
-                },
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemCount: value.length,
+              return ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: ListView.separated(
+                  reverse: true,
+                  itemBuilder: (context, index) {
+                    final LiveModel item = (value[index]);
+                    return Align(
+                      alignment: Alignment.centerLeft,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Container(
+                          padding: EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(87, 0, 0, 0),
+                          ),
+                          child: Row(
+                            // 让气泡按内容收缩，而不是撑满整行
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${item.senderId}: ',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                              // 只有 Flexible 直接放在 Row 里才会给 Text 一个有界宽度，
+                              // Text 才能按剩余宽度换行
+                              Flexible(
+                                child: Text(
+                                  item.payload.text,
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  separatorBuilder: (_, _) => const SizedBox(height: 4),
+                  itemCount: value.length,
+                ),
               );
             },
           ),
@@ -88,6 +126,11 @@ class _ScrollMessageState extends State<StatefulWidget> {
         MessageInput(
           onSend: (text, clearInput) => _req.sendMessage(text, clearInput),
           sendEnabled: _req.isReady,
+          // 直播页叠在黑色画面上，输入框用深色半透明底 + 白色文字
+          cursorColor: Colors.white,
+          style: const TextStyle(color: Colors.white),
+          placeholderStyle: const TextStyle(color: Colors.grey),
+          decoration: const ShadDecoration(color: Colors.black54),
         ),
       ],
     );
