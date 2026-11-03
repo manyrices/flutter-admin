@@ -16,24 +16,28 @@ class NavInfo {
     required this.link,
     required this.sourceBuilder,
     this.icon,
+    this.keepAlive = true,
   });
 
   String name;
   String link;
   IconData? icon;
   Widget sourceBuilder;
+
+  /// 头部轮播页是否保活。直播页这类需要随离开而释放资源的页面应设为 false。
+  bool keepAlive;
 }
 
 List<NavInfo> tabList = [
   NavInfo( name: "首页", icon: LucideIcons.home, link: '/', sourceBuilder: HomePage(),),
-  NavInfo( name: "消息", icon: LucideIcons.messageCircleMore, link: '/message', sourceBuilder: MessagePage(), ),
+  NavInfo( name: "消息", icon: LucideIcons.messageCircleMore, link: '/message', sourceBuilder: ChatPage(), ),
   NavInfo( name: "订单", icon: LucideIcons.shoppingCart, link: '/shoppingCart', sourceBuilder: OrderPage(), ),
   NavInfo( name: "我的", icon: LucideIcons.userRound, link: '/user', sourceBuilder: UserPage(), ),
 ];
 
 List<NavInfo> headNavList = [
   NavInfo(name: '商城', link: '/mall', sourceBuilder: MallPage()),
-  NavInfo(name: '直播', link: '/live', sourceBuilder: LivePage()),
+  NavInfo(name: '直播', link: '/live', sourceBuilder: LivePage(), keepAlive: false),
   NavInfo(name: '关注', link: '/follow', sourceBuilder: FollowPage()),
   NavInfo(name: '推荐', link: '/recommend', sourceBuilder: RecommendPage()),
 ];

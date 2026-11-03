@@ -5,14 +5,14 @@ import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class MessagePage extends StatefulWidget {
-  const MessagePage({super.key});
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key});
 
   @override
-  State<MessagePage> createState() => _MessagePageState();
+  State<ChatPage> createState() => _ChatPageState();
 }
 
-class _MessagePageState extends State<MessagePage> {
+class _ChatPageState extends State<ChatPage> {
   late Future<List<UserInfo>> _userInfoList;
 
   @override

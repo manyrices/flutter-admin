@@ -58,8 +58,13 @@ class PageCarousel extends ConsumerWidget {
           // 包一层保活：carousel_slider 内部是 PageView.builder，cacheExtent 恒为 0
           // （它没暴露 allowImplicitScrolling），不保活的话页面一滚出视口就被 dispose，
           // 切回来整个页面重来一遍（推荐页会重新拉 /video/all、视频重头播）
+          // 直播页要随离开释放播放器资源，不保活
           items: headNavList
-              .map((item) => KeepAliveItem(child: item.sourceBuilder))
+              .map(
+                (item) => item.keepAlive
+                    ? KeepAliveItem(child: item.sourceBuilder)
+                    : item.sourceBuilder,
+              )
               .toList(),
         );
       },

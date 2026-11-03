@@ -11,8 +11,21 @@ class ChatData {
   ChatData._();
   static final ChatData instance = ChatData._();
 
+  /// 重连退避区间：首次 1s，之后翻倍，最长 30s。
+  static const Duration _minReconnectDelay = Duration(seconds: 1);
+  static const Duration _maxReconnectDelay = Duration(seconds: 30);
+
   WebSocketChannel? _channel;
   StreamSubscription<dynamic>? _sub;
+  Timer? _reconnectTimer;
+  int _reconnectAttempts = 0;
+
+  /// 每次连接递增；旧连接的 onError/onDone 回调据此判断自己是否已过期，
+  /// 避免主动断开或重连后仍触发一次多余的定时器。
+  int _connectionId = 0;
+
+
+
   late ChatSession _session;
   final ValueNotifier<bool> isReady = ValueNotifier(true);
   final ValueNotifier<List<ChatMessage>> messages = ValueNotifier([]);
@@ -24,22 +37,86 @@ class ChatData {
     try {
       _session = await getChatSession();
       messages.value = _session.messages.reversed.toList();
-      _channel = WebSocketChannel.connect(chatWebSocketUri);
-      _sub = _channel?.stream.listen(
-        (raw) {
-          final message = _decodeMessage(raw);
-          if (message == null) return;
-          messages.value = [message, ...messages.value];
-        },
-        onError: (Object error, StackTrace stackTrace) =>
-            debugPrint('聊天 WebSocket 异常: $error'),
-        onDone: () => debugPrint('聊天 WebSocket 已关闭'),
-      );
+      _connect();
       return _session;
     } finally {
       // 无论加载成功与否都恢复，避免异常时 isReady 永久停在 false
       isReady.value = true;
     }
+  }
+
+  void _connect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+
+    final connectionId = ++_connectionId;
+    unawaited(_sub?.cancel());
+    _sub = null;
+    unawaited(_channel?.sink.close());
+    _channel = null;
+
+    final WebSocketChannel channel;
+    try {
+      channel = WebSocketChannel.connect(chatWebSocketUri);
+    } catch (error, stackTrace) {
+      debugPrint('聊天 WebSocket 创建失败: $error\n$stackTrace');
+      _scheduleReconnect(connectionId);
+      return;
+    }
+    _channel = channel;
+
+    // 连接真正建立后才重置退避，连接失败时继续按指数退避重试。
+    unawaited(
+      channel.ready.then(
+        (_) {
+          if (connectionId != _connectionId) return;
+          _reconnectAttempts = 0;
+        },
+        onError: (Object error) {
+          debugPrint('聊天 WebSocket 连接失败: $error');
+          _scheduleReconnect(connectionId);
+        },
+      ),
+    );
+
+    _sub = channel.stream.listen(
+      (raw) {
+        final message = _decodeMessage(raw);
+        if (message == null) return;
+        messages.value = [message, ...messages.value];
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('聊天 WebSocket 异常: $error');
+        _scheduleReconnect(connectionId);
+      },
+      onDone: () {
+        debugPrint('聊天 WebSocket 已关闭');
+        _scheduleReconnect(connectionId);
+      },
+      cancelOnError: true,
+    );
+  }
+
+  void _scheduleReconnect(int connectionId) {
+    // 过期连接的回调、主动断开、以及已有待执行的重连都直接忽略
+    if (connectionId != _connectionId) return;
+    if ( _reconnectTimer != null) return;
+
+    final exponent = _reconnectAttempts.clamp(0, 5);
+    _reconnectAttempts++;
+    final delayMs = _minReconnectDelay.inMilliseconds << exponent;
+    final delay = Duration(
+      milliseconds: delayMs.clamp(
+        _minReconnectDelay.inMilliseconds,
+        _maxReconnectDelay.inMilliseconds,
+      ),
+    );
+    debugPrint('聊天 WebSocket ${delay.inSeconds}s 后进行第 $_reconnectAttempts 次重连');
+    _reconnectTimer = Timer(delay, () {
+      _reconnectTimer = null;
+      if (connectionId != _connectionId) return;
+      _connect();
+    });
   }
 
   ChatMessage? _decodeMessage(dynamic raw) {
@@ -55,6 +132,10 @@ class ChatData {
   }
 
   void disconnect() {
+    _connectionId++; // 让旧连接尚未触发的回调失效
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _reconnectAttempts = 0;
     unawaited(_sub?.cancel());
     _sub = null;
     unawaited(_channel?.sink.close());

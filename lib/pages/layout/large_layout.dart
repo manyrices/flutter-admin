@@ -41,7 +41,7 @@ class _LargeLayoutState extends State<LargeLayout> {
                     padding: EdgeInsets.all(10),
                     child: ClipRRect(
                       borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-                      child: MessagePage(),
+                      child: ChatPage(),
                     ),
                   ),
                 ),
