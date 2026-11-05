@@ -46,7 +46,7 @@ class UserInfo extends StatelessWidget {
                   // crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ShadAvatar(
-                      'https://p3-pc-sign.douyinpic.com/aweme-avatar/mosaic-legacy_3793_3131589739~tplv-8yspqt5zfm-300x300.webp?lk3s=93de098e&x-expires=1791864000&x-signature=9JrV8MP0O7SNa7mpl6ryvsVTBXE%3D&from=2480802190&s=profile&se=false&sc=avatar&l=20261011123727D42C9DD50D2372946B9B',
+                      'assets/logo.png',
                       size: const Size.square(100),
                     ),
                     SizedBox(width: 18),
