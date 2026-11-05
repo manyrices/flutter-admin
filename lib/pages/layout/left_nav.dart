@@ -1,5 +1,4 @@
 import 'package:admin/config/config.dart';
-import 'package:admin/config/store.dart';
 import 'package:admin/widget/popover.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -63,19 +62,18 @@ class LeftBtn extends StatelessWidget {
               final theme = ShadTheme.of(context);
               final currentPath = GoRouterState.of(context).uri.path;
               final isActive = item.link == currentPath;
-              return ShadButton.ghost(
-                backgroundColor: isActive ? theme.colorScheme.selection : null,
-                onPressed: () {
-                  final isLarger = MediaQuery.sizeOf(context).width >= ShadTheme.of(context).breakpoints.lg.value;
-                  if (item.link == '/message' && isLarger) {
-                    layoutExpanded.value = !layoutExpanded.value;
-                  } else {
+              final customButton = item.customButton;
+              if (customButton == null) {
+                return ShadButton.ghost(
+                  backgroundColor: isActive ? theme.colorScheme.selection : null,
+                  onPressed: () {
                     context.go(item.link);
-                  }
-                },
-                leading: Icon(item.icon),
-                child: constraints.maxWidth > 110 ? Text(item.name) : null,
-              );
+                  },
+                  leading: Icon(item.icon),
+                  child: constraints.maxWidth > 110 ? Text(item.name) : null,
+                );
+              } 
+              return customButton;
             },
           ),
       ],
@@ -83,11 +81,7 @@ class LeftBtn extends StatelessWidget {
   }
 }
 
-const bottomList = [
-  BoltPopover(),
-  DashboardPopover(),
-  QuestionPopover(),
-];
+const bottomList = [BoltPopover(), DashboardPopover(), QuestionPopover()];
 
 Widget bottomNav(BoxConstraints constraints) {
   return Builder(
@@ -96,15 +90,9 @@ Widget bottomNav(BoxConstraints constraints) {
         mainAxisAlignment: .center,
         children: [
           for (final item in bottomList)
-            if (constraints.maxWidth < 130)
-              Expanded(
-                child: item
-              )
-            else
-              item
+            if (constraints.maxWidth < 130) Expanded(child: item) else item,
         ],
       );
-    }
+    },
   );
 }
-

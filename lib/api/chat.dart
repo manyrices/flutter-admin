@@ -1,5 +1,6 @@
 import 'package:admin/config/fetch.dart';
 import 'package:admin/model/chat.dart';
+import 'package:admin/model/unread_count.dart';
 import 'package:admin/model/user_info.dart';
 
 Future<List<UserInfo>> getUserInfoList() async {
@@ -30,4 +31,21 @@ Future<ChatMessage> sendChatMessage(String text) async {
   );
   if (json == null) throw ApiException(-1, '没有返回信息');
   return ChatMessage.fromJson(json);
+}
+
+/// 获取未读消息数量。
+///
+/// 接口异常或缺少数据时抛出 [ApiException]。
+Future<UnreadCountData> getUnreadCount() async {
+  final json = await Fetch.get<Map<String, dynamic>>('/unread/count');
+  if (json == null) {
+    throw ApiException(-1, '未获取到未读消息数据');
+  }
+
+  final response = UnreadCount.fromJson(json);
+  final data = response.data;
+  if (!response.success || data == null) {
+    throw ApiException(-1, '返回消息有误，请联系管理员');
+  }
+  return data;
 }

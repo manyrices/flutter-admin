@@ -14,17 +14,21 @@ Widget phoneTabBar() {
               final theme = ShadTheme.of(context);
               final currentPath = GoRouterState.of(context).uri.path;
               final isActive = item.link == currentPath;
-              return ShadIconButton.ghost(
-                hoverBackgroundColor: const Color(0x00000000),
-                hoverForegroundColor: theme.colorScheme.foreground,
-                onPressed: () => GoRouter.of(context).go(item.link),
-                icon: Icon(
-                  item.icon,
-                  color: isActive
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.mutedForeground,
-                ),
-              );
+              final customButton = item.customButton;
+              if (customButton == null) {
+                return ShadIconButton.ghost(
+                  hoverBackgroundColor: const Color(0x00000000),
+                  hoverForegroundColor: theme.colorScheme.foreground,
+                  onPressed: () => GoRouter.of(context).go(item.link),
+                  icon: Icon(
+                    item.icon,
+                    color: isActive
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.mutedForeground,
+                  ),
+                );
+              } 
+              return customButton;
             },
           ),
         ),
