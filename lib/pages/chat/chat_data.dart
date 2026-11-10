@@ -140,6 +140,7 @@ class ChatData {
     _sub = null;
     unawaited(_channel?.sink.close());
     _channel = null;
+    messages.value = [];
   }
   void sendMessage(String text, VoidCallback? callBack) async {
     final normalized = text.trim();

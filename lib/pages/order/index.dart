@@ -1,3 +1,4 @@
+import 'package:admin/pages/order/order_list.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -9,8 +10,9 @@ class OrderPage extends StatelessWidget {
     final TextEditingController controller = TextEditingController();
     return ShadResponsiveBuilder(
       builder: (context, breakpoint) {
-        final isLarge = breakpoint >= ShadTheme.of(context).breakpoints.sm;
-        final colorTheme = ShadTheme.of(context).colorScheme;
+        final theme = ShadTheme.of(context);
+        final isLarge = breakpoint >= theme.breakpoints.sm;
+        final colorTheme = theme.colorScheme;
         return Scaffold(
           appBar: AppBar(
             title: isLarge
@@ -24,7 +26,12 @@ class OrderPage extends StatelessWidget {
                   ),
             // actions: [isLarge ? SizedBox.shrink() : orderAppButton()],
           ),
-          body: Text(''),
+          body: Container(
+            padding: EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: colorTheme.secondary
+            ),
+            child: OrderList())
         );
       },
     );

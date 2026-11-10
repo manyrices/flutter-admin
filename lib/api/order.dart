@@ -2,7 +2,7 @@ import 'package:admin/config/fetch.dart';
 import 'package:admin/model/order.dart';
 
 Future<Order> getOrder(QueryQuery data) async {
-  final json = await Fetch.post<Map<String, dynamic>>('/order/list', data: {
+  final json = await Fetch.post<Map<String, dynamic>>('/order', data: {
     'pageIndex': data.pageIndex,
     'pageSize': data.pageSize,
     'name': data.name,

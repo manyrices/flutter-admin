@@ -15,7 +15,7 @@ class OrderData {
 
   final ValueNotifier<bool> isReady = ValueNotifier(false);
 
-  Future<Order> loadOrder() async {
+  Future<Order> fetchOrder() async {
     isReady.value = true;
     late final Order value;
     try {
@@ -26,14 +26,17 @@ class OrderData {
     return value;
   }
 
-  Future<Order> loadNextOrder() async {
+  Future<Order> fetchNextOrder() async {
     query.pageIndex = query.pageIndex + 1;
-    return await loadOrder();
+    final value = await fetchOrder();
+    if (value.list.isEmpty) query.pageIndex -= 1;
+    return value;
   }
   
-  Future<Order> loadOrderByName(String name) async {
+  Future<Order> fetchOrderByName(String name) async {
+    query.pageIndex = 1;
     query.name = name.trim();
-    return await loadOrder();
+    return await fetchOrder();
   }
 }
 
