@@ -24,6 +24,8 @@ dependencies:
   better_player_platform_interface: ^1.6.0
   # Web 补丁层要用 Node.isConnected 检查 <video> 是否被全屏路由从 DOM 里带走
   web: ^1.1.1
+  # 全平台 WebView：移动端 / macOS / Windows(WebView2) / Web(iframe)
+  flutter_inappwebview: ^6.1.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

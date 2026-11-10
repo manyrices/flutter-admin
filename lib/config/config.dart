@@ -6,7 +6,7 @@ import 'package:admin/pages/follow/index.dart';
 import 'package:admin/pages/live/index.dart';
 import 'package:admin/pages/mall/index.dart';
 import 'package:admin/pages/recommend/index.dart';
-import 'package:admin/pages/order.dart';
+import 'package:admin/pages/order/index.dart';
 import 'package:admin/pages/user.dart';
 import 'package:flutter/widgets.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';

@@ -7,8 +7,11 @@
 #include "generated_plugin_registrant.h"
 
 #include <better_player_windows/better_player_windows_plugin.h>
+#include <flutter_inappwebview_windows/flutter_inappwebview_windows_plugin_c_api.h>
 
 void RegisterPlugins(flutter::PluginRegistry* registry) {
   BetterPlayerWindowsPluginRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("BetterPlayerWindowsPlugin"));
+  FlutterInappwebviewWindowsPluginCApiRegisterWithRegistrar(
+      registry->GetRegistrarForPlugin("FlutterInappwebviewWindowsPluginCApi"));
 }
