@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 class QueryQuery {
   int pageIndex;
   int pageSize;
@@ -8,6 +10,76 @@ class QueryQuery {
     required this.pageSize,
     required this.name,
   });
+}
+
+enum OrderStatus {
+  pendingPayment(
+    label: '待付款',
+    textColor: Color(0xFFFA8C16),
+    bgColor: Color(0xFFFFF7E6),
+    borderColor: Color(0xFFFFD591),
+  ),
+  paid(
+    label: '已付款',
+    textColor: Color(0xFF1677FF),
+    bgColor: Color(0xFFE6F4FF),
+    borderColor: Color(0xFF91CAFF),
+  ),
+  processing(
+    label: '处理中',
+    textColor: Color(0xFF1677FF),
+    bgColor: Color(0xFFE6F4FF),
+    borderColor: Color(0xFF91CAFF),
+  ),
+  shipped(
+    label: '已发货',
+    textColor: Color(0xFF13C2C2),
+    bgColor: Color(0xFFE6FFFB),
+    borderColor: Color(0xFF87E8DE),
+  ),
+  delivered(
+    label: '已送达',
+    textColor: Color(0xFF52C41A),
+    bgColor: Color(0xFFF6FFED),
+    borderColor: Color(0xFFB7EB8F),
+  ),
+  cancelled(
+    label: '已取消',
+    textColor: Color(0xFF8C8C8C),
+    bgColor: Color(0xFFFAFAFA),
+    borderColor: Color(0xFFD9D9D9),
+  ),
+  refunding(
+    label: '退款中',
+    textColor: Color(0xFFFAAD14),
+    bgColor: Color(0xFFFFFBE6),
+    borderColor: Color(0xFFFFE58F),
+  ),
+  refunded(
+    label: '退款完成',
+    textColor: Color(0xFF722ED1),
+    bgColor: Color(0xFFF9F0FF),
+    borderColor: Color(0xFFD3ADF7),
+  );
+
+  const OrderStatus({
+    required this.label,
+    required this.textColor,
+    required this.bgColor,
+    required this.borderColor
+  });
+
+  final String label;
+  final Color textColor;
+  final Color bgColor;
+  final Color borderColor;
+
+  static OrderStatus fromString(String? value) {
+    return OrderStatus.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => OrderStatus.cancelled
+    );
+  }
 }
 
 class Order {

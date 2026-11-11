@@ -72,11 +72,17 @@ class _OrderListState extends State<OrderList> {
                     mainAxisAlignment: .start,
                     children: [
                       Row(
-                        crossAxisAlignment: .center,
+                        mainAxisAlignment: .spaceBetween,
                         children: [
-                          ShadAvatar(item.shop?.logo ?? '', size: Size(25, 25)),
-                          SizedBox(width: 10),
-                          Text(item.shop?.name ?? '未知店铺'),
+                          Row(
+                            crossAxisAlignment: .center,
+                            children: [
+                              ShadAvatar(item.shop?.logo ?? '', size: Size(25, 25)),
+                              SizedBox(width: 10),
+                              Text(item.shop?.name ?? '未知店铺'),
+                            ],
+                          ),
+                          
                         ],
                       ),
                       Divider(
@@ -118,46 +124,114 @@ class _OrderListState extends State<OrderList> {
 
 Widget orderInfo(OrderElement data) {
   final isMulti = data.items.length > 1;
-  return FractionallySizedBox(
-    heightFactor: 0.8,
-    child: Row(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.network(data.items[0].imageUrl ?? ''),
-        ),
-        SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      data.items[0].name ?? '',
-                      overflow: TextOverflow.ellipsis,
+  return FractionallySizedBox(heightFactor: 0.8, child: isMulti? multiGoods(data) : singleGoods(data));
+}
+
+Widget multiGoods(OrderElement data) {
+  final sumQuantity = data.items.map((e) => e.quantity ?? 0,).fold(0, (sum, val)=> sum + val);
+  return Builder(
+    builder: (context) {
+      final colorTheme = ShadTheme.of(context).colorScheme;
+      return Row(
+        crossAxisAlignment: .end,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(data.items[0].imageUrl ?? ''),
+          ),
+          SizedBox(width: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(data.items[1].imageUrl ?? ''),
+          ),
+          SizedBox(width: 10),
+          Text('...'),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: .end,
+              children: [
+                Text(
+                  "￥${data.amount?.total ?? '0'}",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight(580),
+                    color: colorTheme.primary,
+                  ),
+                ),
+                Text(
+                  "共$sumQuantity件",
+                  style: TextStyle(
+                    color: colorTheme.secondaryForeground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Widget singleGoods(OrderElement data) {
+  return Builder(
+    builder: (context) {
+      final colorTheme = ShadTheme.of(context).colorScheme;
+      return Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(data.items[0].imageUrl ?? ''),
+          ),
+          SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: .spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        data.items[0].name ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight(580),
+                          color: colorTheme.primary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      "￥${data.amount?.total ?? '0'}",
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight(580),
-                        color: const Color(0xFF303133),
+                        color: colorTheme.primary,
                       ),
                     ),
-                  ),
-                  Text(
-                    "￥${data.amount?.total ?? '0'}",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight(580),
-                      color: const Color(0xFF303133),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: .spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        data.items[0].spec ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colorTheme.secondaryForeground),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    Text(
+                      "x${data.items[0].quantity ?? '1'}",
+                      style: TextStyle(color: colorTheme.secondaryForeground),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      );
+    },
   );
 }
