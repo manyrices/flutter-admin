@@ -26,6 +26,9 @@ dependencies:
   web: ^1.1.1
   # 全平台 WebView：移动端 / macOS / Windows(WebView2) / Web(iframe)
   flutter_inappwebview: ^6.1.5
+  custom_refresh_indicator: ^4.0.2
+  flutter_svg: ^2.4.0
+  visibility_detector: ^0.4.0+2
 dev_dependencies:
   flutter_test:
     sdk: flutter

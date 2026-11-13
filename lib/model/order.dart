@@ -66,7 +66,7 @@ enum OrderStatus {
     required this.label,
     required this.textColor,
     required this.bgColor,
-    required this.borderColor
+    required this.borderColor,
   });
 
   final String label;
@@ -76,8 +76,8 @@ enum OrderStatus {
 
   static OrderStatus fromString(String? value) {
     return OrderStatus.values.firstWhere(
-      (e) => e.name == value,
-      orElse: () => OrderStatus.cancelled
+      (e) => e.name == value?.toLowerCase(),
+      orElse: () => OrderStatus.cancelled,
     );
   }
 }
@@ -150,6 +150,46 @@ class OrderElement {
   final DateTime? paidAt;
   final DateTime? shippedAt;
   final DateTime? deliveredAt;
+
+  OrderElement copyWith({
+    String? id,
+    String? orderNumber,
+    String? status,
+    String? statusLabel,
+    String? paymentStatus,
+    String? fulfillmentStatus,
+    Shop? shop,
+    Customer? customer,
+    IngAddress? shippingAddress,
+    IngAddress? billingAddress,
+    Amount? amount,
+    List<Item>? items,
+    String? notes,
+    DateTime? createdAt,
+    DateTime? paidAt,
+    DateTime? shippedAt,
+    DateTime? deli,
+  }) {
+    return OrderElement(
+      id: id ?? this.id,
+      orderNumber: orderNumber ?? this.orderNumber,
+      status: status ?? this.status,
+      statusLabel: statusLabel ?? this.statusLabel,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      fulfillmentStatus: fulfillmentStatus ?? this.fulfillmentStatus,
+      shop: shop ?? this.shop,
+      customer: customer ?? this.customer,
+      shippingAddress: shippingAddress ?? this.shippingAddress,
+      billingAddress: billingAddress ?? this.billingAddress,
+      amount: amount ?? this.amount,
+      items: items ?? this.items,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      paidAt: paidAt ?? this.paidAt,
+      shippedAt: shippedAt ?? this.shippedAt,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+    );
+  }
 
   factory OrderElement.fromJson(Map<String, dynamic> json) {
     return OrderElement(

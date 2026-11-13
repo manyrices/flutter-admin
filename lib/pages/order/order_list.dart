@@ -3,6 +3,7 @@ import 'package:admin/pages/order/order_data.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 class OrderList extends StatefulWidget {
   const OrderList({super.key});
@@ -14,11 +15,24 @@ class OrderList extends StatefulWidget {
 }
 
 class _OrderListState extends State<OrderList> {
-  late Future<Order> _orderData;
-  final _orderModel = OrderData.instance;
+  late Future<List<OrderElement>> _orderData;
+  List<OrderElement> _moreOrderData = [];
+  final _orderModel = OrderData();
 
   void _reload() {
-    setState(() => _orderData = _orderModel.fetchOrder());
+    setState(() {
+      _orderModel.query.pageIndex = 1;
+      _orderData = _orderModel.fetchOrder();
+    });
+  }
+
+  void _loadMore() async {
+    final newVal = await _orderModel.fetchNextOrder();
+    if (newVal.isEmpty) return;
+    await Future.delayed(const Duration(seconds: 2));
+    setState(() {
+      _moreOrderData = [..._moreOrderData, ...newVal];
+    });
   }
 
   @override
@@ -29,12 +43,22 @@ class _OrderListState extends State<OrderList> {
 
   @override
   Widget build(BuildContext context) {
-    return gridPanel(_orderData);
+    return gridPanel();
   }
 
-  Widget gridPanel(Future<Order> orders) {
+  Widget widgetForLoad() {
+    return VisibilityDetector(
+      key: Key('my-widget-key'),
+      onVisibilityChanged: (_) {
+        _loadMore();
+      },
+      child: SizedBox.shrink(),
+    );
+  }
+
+  Widget gridPanel() {
     return FutureBuilder(
-      future: orders,
+      future: _orderData,
       builder: (context, snapshot) {
         final colorTheme = ShadTheme.of(context).colorScheme;
         if (snapshot.connectionState != ConnectionState.done) {
@@ -43,7 +67,7 @@ class _OrderListState extends State<OrderList> {
         if (snapshot.hasError) {
           return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
         }
-        final orderList = snapshot.requireData.list;
+        final List<OrderElement> orderList = [...?snapshot.data, ..._moreOrderData];
         if (orderList.isEmpty) {
           return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
         }
@@ -56,8 +80,11 @@ class _OrderListState extends State<OrderList> {
             mainAxisSpacing: 10,
             childAspectRatio: 1.8,
           ),
-          itemCount: orderList.length,
+          itemCount: orderList.length + 1,
           itemBuilder: (context, index) {
+            if (index == orderList.length) {
+              return widgetForLoad();
+            }
             final item = orderList[index];
             return Card(
               clipBehavior: .hardEdge,
@@ -77,12 +104,18 @@ class _OrderListState extends State<OrderList> {
                           Row(
                             crossAxisAlignment: .center,
                             children: [
-                              ShadAvatar(item.shop?.logo ?? '', size: Size(25, 25)),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(50),
+                                child: SvgPicture.network(
+                                  item.shop?.logo ?? '',
+                                  width: 25.0,
+                                  height: 25.0,
+                                ),
+                              ),
                               SizedBox(width: 10),
                               Text(item.shop?.name ?? '未知店铺'),
                             ],
                           ),
-                          
                         ],
                       ),
                       Divider(
@@ -124,11 +157,16 @@ class _OrderListState extends State<OrderList> {
 
 Widget orderInfo(OrderElement data) {
   final isMulti = data.items.length > 1;
-  return FractionallySizedBox(heightFactor: 0.8, child: isMulti? multiGoods(data) : singleGoods(data));
+  return FractionallySizedBox(
+    heightFactor: 0.8,
+    child: isMulti ? multiGoods(data) : singleGoods(data),
+  );
 }
 
 Widget multiGoods(OrderElement data) {
-  final sumQuantity = data.items.map((e) => e.quantity ?? 0,).fold(0, (sum, val)=> sum + val);
+  final sumQuantity = data.items
+      .map((e) => e.quantity ?? 0)
+      .fold(0, (sum, val) => sum + val);
   return Builder(
     builder: (context) {
       final colorTheme = ShadTheme.of(context).colorScheme;
@@ -137,12 +175,12 @@ Widget multiGoods(OrderElement data) {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.network(data.items[0].imageUrl ?? ''),
+            child: SvgPicture.network(data.items[0].imageUrl ?? ''),
           ),
           SizedBox(width: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.network(data.items[1].imageUrl ?? ''),
+            child: SvgPicture.network(data.items[1].imageUrl ?? ''),
           ),
           SizedBox(width: 10),
           Text('...'),
@@ -160,9 +198,7 @@ Widget multiGoods(OrderElement data) {
                 ),
                 Text(
                   "共$sumQuantity件",
-                  style: TextStyle(
-                    color: colorTheme.secondaryForeground,
-                  ),
+                  style: TextStyle(color: colorTheme.secondaryForeground),
                 ),
               ],
             ),
@@ -181,7 +217,7 @@ Widget singleGoods(OrderElement data) {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.network(data.items[0].imageUrl ?? ''),
+            child: SvgPicture.network(data.items[0].imageUrl ?? ''),
           ),
           SizedBox(width: 10),
           Expanded(
