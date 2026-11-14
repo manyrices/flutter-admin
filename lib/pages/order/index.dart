@@ -15,6 +15,7 @@ class OrderPage extends StatelessWidget {
         final colorTheme = theme.colorScheme;
         return Scaffold(
           appBar: AppBar(
+            scrolledUnderElevation: 0.0,
             title: isLarge
                 ? largerInput(context, controller)
                 : ShadInput(
@@ -28,9 +29,9 @@ class OrderPage extends StatelessWidget {
           ),
           body: Container(
             padding: EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colorTheme.secondary
-            ),
+            // decoration: BoxDecoration(
+            //   color: colorTheme.secondary
+            // ),
             child: OrderList())
         );
       },

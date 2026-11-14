@@ -42,3 +42,10 @@ flutter:
     - assets/mock/user_list_data.json
     - assets/mock/chat_message_data.json
   uses-material-design: true
+  fonts:
+      - family: NotoSansSC
+        fonts:
+          - asset: assets/fonts/NotoSansSC-Regular.ttf
+      - family: Roboto
+        fonts:
+          - asset: assets/fonts/Roboto-Regular.ttf

@@ -43,7 +43,33 @@ class _OrderListState extends State<OrderList> {
 
   @override
   Widget build(BuildContext context) {
-    return gridPanel();
+    return FutureBuilder(
+      future: _orderData,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
+        }
+        final List<OrderElement> orderList = [
+          ...?snapshot.data,
+          ..._moreOrderData,
+        ];
+        if (orderList.isEmpty) {
+          return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
+        }
+        return ShadResponsiveBuilder(
+          builder: (context, breakpoint) {
+            if (breakpoint >= ShadTheme.of(context).breakpoints.lg) {
+              return gridPanel(orderList);
+            } else {
+              return listPanel(orderList);
+            }
+          },
+        );
+      },
+    );
   }
 
   Widget widgetForLoad() {
@@ -52,107 +78,112 @@ class _OrderListState extends State<OrderList> {
       onVisibilityChanged: (_) {
         _loadMore();
       },
-      child: SizedBox.shrink(),
+      child: SizedBox.square(dimension: 20),
     );
   }
 
-  Widget gridPanel() {
-    return FutureBuilder(
-      future: _orderData,
-      builder: (context, snapshot) {
-        final colorTheme = ShadTheme.of(context).colorScheme;
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+  Widget gridPanel(List<OrderElement> orderList) {
+    return GridView.builder(
+      // 避免和页面里其他滚动视图争用 PrimaryScrollController
+      primary: false,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.8,
+      ),
+      itemCount: orderList.length + 1,
+      itemBuilder: (context, index) {
+        if (index == orderList.length) {
+          return widgetForLoad();
         }
-        if (snapshot.hasError) {
-          return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
+        final item = orderList[index];
+        return orderCard(item);
+      },
+    );
+  }
+
+  Widget listPanel(List<OrderElement> orderList) {
+    return ListView.separated(
+      itemCount: orderList.length + 1,
+      itemBuilder: ((context, index) {
+        if (index == orderList.length) {
+          return widgetForLoad();
         }
-        final List<OrderElement> orderList = [...?snapshot.data, ..._moreOrderData];
-        if (orderList.isEmpty) {
-          return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
-        }
-        return GridView.builder(
-          // 避免和页面里其他滚动视图争用 PrimaryScrollController
-          primary: false,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 1.8,
-          ),
-          itemCount: orderList.length + 1,
-          itemBuilder: (context, index) {
-            if (index == orderList.length) {
-              return widgetForLoad();
-            }
-            final item = orderList[index];
-            return Card(
-              clipBehavior: .hardEdge,
-              child: InkWell(
-                splashColor: Colors.blue.withAlpha(30),
-                onTap: () {
-                  print('hello');
-                },
-                child: Padding(
-                  padding: const EdgeInsets.all(10.0),
-                  child: Column(
-                    mainAxisAlignment: .start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          Row(
-                            crossAxisAlignment: .center,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(50),
-                                child: SvgPicture.network(
-                                  item.shop?.logo ?? '',
-                                  width: 25.0,
-                                  height: 25.0,
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Text(item.shop?.name ?? '未知店铺'),
-                            ],
+        final item = orderList[index];
+        // 垂直列表的 item 高度约束是无限的,而卡片里的 Column 用了 Expanded,
+        // 必须给一个确定高度,否则报 "non-zero flex but unbounded" 错误
+        return SizedBox(height: 200, child: orderCard(item));
+      }),
+      separatorBuilder: (_, _) => SizedBox(height: 10),
+    );
+  }
+}
+
+Widget orderCard(OrderElement item) {
+  return Builder(
+    builder: (context) {
+      final colorTheme = ShadTheme.of(context).colorScheme;
+      return Card(
+        clipBehavior: .hardEdge,
+        child: InkWell(
+          splashColor: Colors.blue.withAlpha(30),
+          onTap: () {
+            print('hello');
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              mainAxisAlignment: .start,
+              children: [
+                Row(
+                  mainAxisAlignment: .spaceBetween,
+                  children: [
+                    Row(
+                      crossAxisAlignment: .center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(50),
+                          child: SvgPicture.network(
+                            item.shop?.logo ?? '',
+                            width: 25.0,
+                            height: 25.0,
                           ),
-                        ],
-                      ),
-                      Divider(
-                        height: 20,
-                        thickness: 2,
-                        color: colorTheme.secondary,
-                      ),
-                      Expanded(flex: 4, child: orderInfo(item)),
-                      Expanded(
-                        flex: 1,
-                        child: Row(
-                          mainAxisAlignment: .end,
-                          children: [
-                            ShadButton.secondary(
-                              size: ShadButtonSize.sm,
-                              child: Text('查看物流'),
-                            ),
-                            SizedBox(width: 10),
-                            ShadButton(
-                              size: ShadButtonSize.sm,
-                              backgroundColor: Colors.orangeAccent,
-                              hoverBackgroundColor: Colors.orange,
-                              child: Text('再买一单'),
-                            ),
-                          ],
                         ),
+                        SizedBox(width: 10),
+                        Text(item.shop?.name ?? '未知店铺'),
+                      ],
+                    ),
+                  ],
+                ),
+                Divider(height: 20, thickness: 2, color: colorTheme.secondary),
+                Expanded(flex: 4, child: orderInfo(item)),
+                Expanded(
+                  flex: 1,
+                  child: Row(
+                    mainAxisAlignment: .end,
+                    children: [
+                      ShadButton.secondary(
+                        size: ShadButtonSize.sm,
+                        child: Text('查看物流'),
+                      ),
+                      SizedBox(width: 10),
+                      ShadButton(
+                        size: ShadButtonSize.sm,
+                        backgroundColor: Colors.orangeAccent,
+                        hoverBackgroundColor: Colors.orange,
+                        child: Text('再买一单'),
                       ),
                     ],
                   ),
                 ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 Widget orderInfo(OrderElement data) {
