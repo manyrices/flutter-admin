@@ -15,60 +15,36 @@ class OrderList extends StatefulWidget {
 }
 
 class _OrderListState extends State<OrderList> {
-  late Future<List<OrderElement>> _orderData;
-  List<OrderElement> _moreOrderData = [];
-  final _orderModel = OrderData();
-
-  void _reload() {
-    setState(() {
-      _orderModel.query.pageIndex = 1;
-      _orderData = _orderModel.fetchOrder();
-    });
-  }
-
-  void _loadMore() async {
-    final newVal = await _orderModel.fetchNextOrder();
-    if (newVal.isEmpty) return;
-    await Future.delayed(const Duration(seconds: 2));
-    setState(() {
-      _moreOrderData = [..._moreOrderData, ...newVal];
-    });
-  }
+  final _orderModel = OrderData.instance;
 
   @override
   void initState() {
     super.initState();
-    _orderData = _orderModel.fetchOrder();
+    _orderModel.initState();
   }
-
+  @override
+  void dispose() {
+    _orderModel.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: _orderData,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
-        }
-        final List<OrderElement> orderList = [
-          ...?snapshot.data,
-          ..._moreOrderData,
-        ];
-        if (orderList.isEmpty) {
-          return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
+    return ValueListenableBuilder(
+      valueListenable: _orderModel.orderList,
+      builder: (context, value, child) {
+        if (value.isEmpty) {
+          return FeedPlaceholder(text: '暂无数据', onRetry: _orderModel.initState);
         }
         return ShadResponsiveBuilder(
           builder: (context, breakpoint) {
             if (breakpoint >= ShadTheme.of(context).breakpoints.lg) {
-              return gridPanel(orderList);
+              return gridPanel(value);
             } else {
-              return listPanel(orderList);
+              return listPanel(value);
             }
           },
         );
-      },
+      }
     );
   }
 
@@ -76,7 +52,7 @@ class _OrderListState extends State<OrderList> {
     return VisibilityDetector(
       key: Key('my-widget-key'),
       onVisibilityChanged: (_) {
-        _loadMore();
+        _orderModel.fetchNextOrder();
       },
       child: SizedBox.square(dimension: 20),
     );
@@ -124,7 +100,9 @@ Widget orderCard(OrderElement item) {
   return Builder(
     builder: (context) {
       final colorTheme = ShadTheme.of(context).colorScheme;
+      final status = OrderStatus.fromString(item.status);
       return Card(
+        key: ValueKey(item.id),
         clipBehavior: .hardEdge,
         child: InkWell(
           splashColor: Colors.blue.withAlpha(30),
@@ -153,6 +131,24 @@ Widget orderCard(OrderElement item) {
                         SizedBox(width: 10),
                         Text(item.shop?.name ?? '未知店铺'),
                       ],
+                    ),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: Container(
+                        width: 60,
+                        height: 20,
+                        // padding: EdgeInsets.all(10),
+                        color: status.bgColor,
+                        child: Center(
+                          child: Text(
+                            status.label,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: status.textColor,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),

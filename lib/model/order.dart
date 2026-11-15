@@ -1,11 +1,11 @@
 import 'dart:ui';
 
-class QueryQuery {
+class OrderQuery {
   int pageIndex;
   int pageSize;
   String name;
 
-  QueryQuery({
+  OrderQuery({
     required this.pageIndex,
     required this.pageSize,
     required this.name,
@@ -13,6 +13,12 @@ class QueryQuery {
 }
 
 enum OrderStatus {
+  all(
+    label: '全部',
+    textColor: Color(0xFF333333),
+    bgColor: Color(0xFFF5F5F5),
+    borderColor: Color(0xFFD9D9D9),
+  ),
   pendingPayment(
     label: '待付款',
     textColor: Color(0xFFFA8C16),
