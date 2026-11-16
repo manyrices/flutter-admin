@@ -1,5 +1,6 @@
 import 'package:admin/model/order.dart';
 import 'package:admin/pages/order/order_data.dart';
+import 'package:admin/pages/order/order_info.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -22,18 +23,20 @@ class _OrderListState extends State<OrderList> {
     super.initState();
     _orderModel.initState();
   }
+
   @override
   void dispose() {
     _orderModel.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: _orderModel.orderList,
       builder: (context, value, child) {
         if (value.isEmpty) {
-          return FeedPlaceholder(text: '暂无数据', onRetry: _orderModel.initState);
+          return FeedPlaceholder(text: '暂无数据', onRetry: () {});
         }
         return ShadResponsiveBuilder(
           builder: (context, breakpoint) {
@@ -44,7 +47,7 @@ class _OrderListState extends State<OrderList> {
             }
           },
         );
-      }
+      },
     );
   }
 
@@ -107,7 +110,11 @@ Widget orderCard(OrderElement item) {
         child: InkWell(
           splashColor: Colors.blue.withAlpha(30),
           onTap: () {
-            print('hello');
+            showShadSheet(
+              side: ShadSheetSide.right,
+              context: context,
+              builder: (context) => OrderInfo(order: item),
+            );
           },
           child: Padding(
             padding: const EdgeInsets.all(10.0),

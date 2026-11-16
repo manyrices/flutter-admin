@@ -26,7 +26,7 @@ class OrderPage extends StatelessWidget {
                     placeholder: Text('订单搜索'),
                     trailing: orderAppButton(),
                     onSubmitted: (keyword) {
-                      if (keyword.trim().isEmpty) return;
+                      // if (keyword.trim().isEmpty) return;
                       orderModel.fetchOrderByName(keyword.trim());
                     },
                   ),
@@ -70,6 +70,7 @@ Widget orderAppButton() {
 Widget largerInput(BuildContext context) {
   final colorTheme = ShadTheme.of(context).colorScheme;
   final orderModel = OrderData.instance;
+  final TextEditingController controller = TextEditingController();
   return ConstrainedBox(
     constraints: BoxConstraints(maxWidth: 500),
     child: SizedBox(
@@ -78,11 +79,16 @@ Widget largerInput(BuildContext context) {
         children: [
           Expanded(
             child: ShadInput(
+              controller: controller,
               decoration: ShadDecoration(color: colorTheme.secondary),
               placeholder: Text('订单搜索'),
               leading: MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
+                  onTap: () {
+                    final keyword = controller.text.trim();
+                    orderModel.fetchOrderByName(keyword);
+                  },
                   // behavior: HitTestBehavior.opaque,
                   child: Icon(
                     LucideIcons.search,
@@ -91,7 +97,7 @@ Widget largerInput(BuildContext context) {
                 ),
               ),
               onSubmitted: (keyword) {
-                if (keyword.trim().isEmpty) return;
+                // if (keyword.trim().isEmpty) return;
                 orderModel.fetchOrderByName(keyword.trim());
               },
             ),
