@@ -113,7 +113,7 @@ Widget orderCard(OrderElement item) {
             showShadSheet(
               side: ShadSheetSide.right,
               context: context,
-              builder: (context) => OrderInfo(order: item),
+              builder: (context) => OrderSheet(order: item),
             );
           },
           child: Padding(

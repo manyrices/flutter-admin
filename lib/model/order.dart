@@ -1,5 +1,10 @@
 import 'dart:ui';
 
+import 'package:admin/utils/utils.dart';
+import 'package:json_annotation/json_annotation.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+part 'order.g.dart';
+
 class OrderQuery {
   int pageIndex;
   int pageSize;
@@ -226,6 +231,26 @@ class OrderElement {
       deliveredAt: DateTime.tryParse(json["deliveredAt"] ?? ""),
     );
   }
+  Map<String, dynamic> getSummary() => {
+    "订单编号": orderNumber,
+    "创建日期": DateFormat('yyyy-MM-dd HH:mm:ss').format(createdAt!),
+    "付款日期": paidAt != null
+        ? DateFormat('yyyy-MM-dd HH:mm:ss').format(paidAt!)
+        : '未付款',
+  };
+  Map<String, dynamic> getDeliver() => {
+    "发货日期": shippedAt != null
+        ? DateFormat('yyyy-MM-dd HH:mm:ss').format(shippedAt!)
+        : "未发货",
+    "到货日期": deliveredAt != null
+        ? DateFormat('yyyy-MM-dd HH:mm:ss').format(deliveredAt!)
+        : '',
+    "收货信息": "${shippingAddress?.recipient}${shippingAddress?.phone.hideMobile}",
+    "收货地址":
+        "${shippingAddress?.province}${shippingAddress?.city}${shippingAddress?.district}${shippingAddress?.street}${shippingAddress?.postalCode}",
+    "发货地址":
+        "${billingAddress?.province}${billingAddress?.city}${billingAddress?.district}${billingAddress?.street}${billingAddress?.postalCode}",
+  };
 }
 
 class Shop {
@@ -238,6 +263,7 @@ class Shop {
   }
 }
 
+@JsonSerializable()
 class Amount {
   Amount({
     required this.currency,
@@ -257,17 +283,17 @@ class Amount {
   final String? total;
   final String? paidAmount;
 
-  factory Amount.fromJson(Map<String, dynamic> json) {
-    return Amount(
-      currency: json["currency"],
-      subtotal: json["subtotal"],
-      discount: json["discount"],
-      shippingCost: json["shippingCost"],
-      tax: json["tax"],
-      total: json["total"],
-      paidAmount: json["paidAmount"],
-    );
-  }
+  factory Amount.fromJson(Map<String, dynamic> json) => _$AmountFromJson(json);
+  Map<String, dynamic> toJson() => _$AmountToJson(this);
+  Map<String, dynamic> toChnJson() => {
+    "币种": currency,
+    "商品小计": "￥$subtotal",
+    "优惠金额": " -￥$discount",
+    "运费": "+￥$shippingCost",
+    "税费": "+￥$tax",
+    "订单总额": "￥$total",
+    "实付金额": "￥$paidAmount",
+  };
 }
 
 class IngAddress {

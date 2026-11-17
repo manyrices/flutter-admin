@@ -19,6 +19,7 @@ class OrderData {
     _query.name = '';
     _query.pageIndex = 1;
     _query.pageSize = 10;
+    _totalPages = 0;
     orderList.value = [];
     _filterTmp = [];
   }
