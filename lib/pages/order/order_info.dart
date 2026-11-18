@@ -18,6 +18,22 @@ class OrderSheet extends StatelessWidget {
   }
 }
 
+class OrderScaffold extends StatelessWidget {
+  const OrderScaffold({super.key, required this.order});
+  final OrderElement order;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('订单详情'),
+      ),
+      body: Container(
+        color: ShadTheme.of(context).colorScheme.secondary,
+        child: OrderInfo(order: order,)),
+    );
+  }
+}
+
 class OrderInfo extends StatelessWidget {
   const OrderInfo({super.key, required this.order});
   final OrderElement order;
@@ -158,7 +174,7 @@ class OrderInfo extends StatelessWidget {
       margin: EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         // border: Border.all(color: status.borderColor),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         color: status.bgColor,
       ),
       child: Center(

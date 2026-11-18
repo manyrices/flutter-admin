@@ -6,31 +6,17 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 class OrderPage extends StatelessWidget {
   const OrderPage({super.key});
-  
+
   @override
   Widget build(BuildContext context) {
     return ShadResponsiveBuilder(
       builder: (context, breakpoint) {
         final theme = ShadTheme.of(context);
-        final isLarge = breakpoint >= theme.breakpoints.sm;
         final colorTheme = theme.colorScheme;
-        final orderModel = OrderData.instance;
         return Scaffold(
           appBar: AppBar(
             scrolledUnderElevation: 0.0,
-            title: isLarge
-                ? largerInput(context)
-                : ShadInput(
-                    decoration: ShadDecoration(color: colorTheme.secondary),
-                    leading: const Icon(LucideIcons.search, size: 16),
-                    placeholder: Text('订单搜索'),
-                    trailing: orderAppButton(),
-                    onSubmitted: (keyword) {
-                      // if (keyword.trim().isEmpty) return;
-                      orderModel.fetchOrderByName(keyword.trim());
-                    },
-                  ),
-            // actions: [isLarge ? SizedBox.shrink() : orderAppButton()],
+            title: largerInput(context),
             bottom: PreferredSize(
               preferredSize: Size.fromHeight(48),
               child: OrderStatusFilter(),
@@ -55,7 +41,7 @@ Widget orderAppButton() {
         children: [
           ShadIconButton.ghost(
             foregroundColor: colorTheme.mutedForeground,
-            icon: Column(children: [Icon(LucideIcons.filter), Text('筛选')]),
+            icon: SizedBox(child: Column(children: [Icon(LucideIcons.filter), Text('筛选')])),
           ),
           ShadIconButton.ghost(
             foregroundColor: colorTheme.mutedForeground,
@@ -113,7 +99,9 @@ Widget largerInput(BuildContext context) {
 class OrderStatusFilter extends StatelessWidget {
   OrderStatusFilter({super.key});
 
-  final ValueNotifier<OrderStatus> selectedStatus = ValueNotifier(OrderStatus.all);
+  final ValueNotifier<OrderStatus> selectedStatus = ValueNotifier(
+    OrderStatus.all,
+  );
   final _orderModel = OrderData.instance;
   @override
   Widget build(BuildContext context) {
@@ -132,14 +120,18 @@ class OrderStatusFilter extends StatelessWidget {
                     cursor: SystemMouseCursors.click,
                     child: GestureDetector(
                       child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 10,
+                        ),
                         width: 70,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: item.value.bgColor.withAlpha(item.value == value? 255: 0),
+                          color: item.value.bgColor.withAlpha(
+                            item.value == value ? 255 : 0,
+                          ),
                           border: BoxBorder.all(color: item.value.borderColor),
                           borderRadius: BorderRadius.circular(5),
-                          
                         ),
                         child: Center(
                           child: Text(
@@ -154,7 +146,7 @@ class OrderStatusFilter extends StatelessWidget {
                       },
                     ),
                   );
-                }
+                },
               ),
           ],
         ),

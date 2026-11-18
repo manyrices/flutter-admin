@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import '../chat/chat_view.dart';
+
 class OrderList extends StatefulWidget {
   const OrderList({super.key});
 
@@ -17,7 +19,7 @@ class OrderList extends StatefulWidget {
 
 class _OrderListState extends State<OrderList> {
   final _orderModel = OrderData.instance;
-
+  bool isLarger = false;
   @override
   void initState() {
     super.initState();
@@ -40,7 +42,8 @@ class _OrderListState extends State<OrderList> {
         }
         return ShadResponsiveBuilder(
           builder: (context, breakpoint) {
-            if (breakpoint >= ShadTheme.of(context).breakpoints.lg) {
+            isLarger = breakpoint >= ShadTheme.of(context).breakpoints.lg;
+            if (isLarger) {
               return gridPanel(value);
             } else {
               return listPanel(value);
@@ -77,7 +80,7 @@ class _OrderListState extends State<OrderList> {
           return widgetForLoad();
         }
         final item = orderList[index];
-        return orderCard(item);
+        return orderCard(item, isLarger);
       },
     );
   }
@@ -92,14 +95,14 @@ class _OrderListState extends State<OrderList> {
         final item = orderList[index];
         // 垂直列表的 item 高度约束是无限的,而卡片里的 Column 用了 Expanded,
         // 必须给一个确定高度,否则报 "non-zero flex but unbounded" 错误
-        return SizedBox(height: 200, child: orderCard(item));
+        return SizedBox(height: 200, child: orderCard(item, isLarger));
       }),
       separatorBuilder: (_, _) => SizedBox(height: 10),
     );
   }
 }
 
-Widget orderCard(OrderElement item) {
+Widget orderCard(OrderElement item, bool isLarger) {
   return Builder(
     builder: (context) {
       final colorTheme = ShadTheme.of(context).colorScheme;
@@ -110,11 +113,15 @@ Widget orderCard(OrderElement item) {
         child: InkWell(
           splashColor: Colors.blue.withAlpha(30),
           onTap: () {
-            showShadSheet(
-              side: ShadSheetSide.right,
-              context: context,
-              builder: (context) => OrderSheet(order: item),
-            );
+            if (isLarger) {
+              showShadSheet(
+                side: ShadSheetSide.right,
+                context: context,
+                builder: (context) => OrderSheet(order: item),
+              );
+            } else {
+              Navigator.of(context).push(slideRoute(OrderScaffold(order: item)));
+            }
           },
           child: Padding(
             padding: const EdgeInsets.all(10.0),
@@ -185,6 +192,7 @@ Widget orderCard(OrderElement item) {
           ),
         ),
       );
+      ;
     },
   );
 }
