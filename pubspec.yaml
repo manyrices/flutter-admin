@@ -43,6 +43,7 @@ flutter:
   assets:
     - assets/bg.png
     - assets/logo.png
+    - assets/banner.svg
     - assets/mock/user_list_data.json
     - assets/mock/chat_message_data.json
   uses-material-design: true

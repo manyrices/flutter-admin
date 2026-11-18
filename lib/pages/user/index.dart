@@ -1,4 +1,5 @@
 import 'package:admin/config/theme.dart';
+import 'package:admin/pages/user/sign.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -7,12 +8,14 @@ class UserPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [UserInfo(), Text('user page')]);
+    return Column(children: [UserBanner(), Sign()]);
   }
 }
 
-class UserInfo extends StatelessWidget {
-  const UserInfo({super.key});
+
+
+class UserBanner extends StatelessWidget {
+  const UserBanner({super.key});
   @override
   Widget build(BuildContext context) {
     final banner = BannerTheme.of(context);
