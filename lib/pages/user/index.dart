@@ -1,18 +1,35 @@
+import 'package:admin/config/store.dart';
 import 'package:admin/config/theme.dart';
 import 'package:admin/pages/user/sign.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class UserPage extends StatelessWidget {
+class UserPage extends StatefulWidget {
   const UserPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(children: [UserBanner(), Sign()]);
-  }
+  State<UserPage> createState() => _UserPageState();
 }
 
+class _UserPageState extends State<UserPage> {
 
+  @override
+  void initState() {
+    super.initState();
+    // 在当前这一帧渲染、布局绘制完成之后执行回调（只执行一次）
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowSignDialog());
+  }
+
+  void _maybeShowSignDialog() {
+    if (!mounted || isLogin.value) return;
+    showSignDialog(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [UserBanner(), Expanded(child: Center(child: Sign()))]);
+  }
+}
 
 class UserBanner extends StatelessWidget {
   const UserBanner({super.key});

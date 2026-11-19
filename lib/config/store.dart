@@ -41,3 +41,5 @@ class DefaultPageStorage {
 }
 
 final layoutExpanded = ValueNotifier<bool>(false);
+
+final isLogin = ValueNotifier(false);

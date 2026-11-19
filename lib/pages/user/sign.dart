@@ -1,28 +1,147 @@
 import 'dart:async';
 
+import 'package:admin/config/store.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class Sign extends StatelessWidget {
   const Sign({super.key});
   @override
   Widget build(BuildContext context) {
-    return SignDialog();
+    return ShadButton(
+      child: Text('点我登录'),
+      onPressed: () => showSignDialog(context),
+    );
   }
+}
+
+/// 弹出登录框：Sign 按钮点击、UserPage 未登录自动弹出，都走这里
+Future<void> showSignDialog(BuildContext context) {
+  return showShadDialog(
+    context: context,
+    builder: ((context) => ShadDialog(child: SignDialog())),
+  );
 }
 
 class SignDialog extends StatelessWidget {
   const SignDialog({super.key});
   @override
   Widget build(BuildContext context) {
+    // 内容区必须有确定高度：dialog 默认 scrollable: true，给的是无界高度，
+    // 不定死高度的话 expandContent 的 Expanded 会拿到 unbounded 约束
     return ShadTabs<String>(
-      value: 'phone',
-      tabs: [
-        ShadTab(value: 'phone', content: LoginForm(), child: Text('手机号登录')),
-        ShadTab(value: 'edcode', child: Text('扫码登录')),
-      ],
-    );
+        value: 'phone',
+        tabs: [
+          ShadTab(
+            value: 'phone',
+            content: LoginForm(),
+            // expandContent: true,
+            child: Text('手机号登录'),
+          ),
+          ShadTab(
+            value: 'qrcode',
+            content: QRcode(),
+            // expandContent: true,
+            child: Text('扫码登录'),
+          ),
+        ],
+      );
+  }
+}
+
+class QRcode extends StatefulWidget {
+  const QRcode({super.key});
+  @override
+  State<QRcode> createState() {
+    return _QRcodeState();
+  }
+}
+
+class _QRcodeState extends State<QRcode> {
+  static const double _size = 250;
+  static const Duration _timeoutDuration = Duration(seconds: 10);
+  final _timeout = ValueNotifier(false);
+  Timer? _timer;
+  String _qrData = 'This QR code has an embedded image as well';
+
+  void _timing() {
+    _timer?.cancel();
+    _timeout.value = false;
+    _timer = Timer(_timeoutDuration, () {
+      _timeout.value = true;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _timing();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _timeout.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+        onTap: () {
+          _timing();
+          setState(() {
+            _qrData = '新内容 ${DateTime.now().millisecondsSinceEpoch}';
+          });
+        },
+        child: ValueListenableBuilder(
+          valueListenable: _timeout,
+          builder: (context, value, qrChild) {
+            return Column(
+              mainAxisAlignment: .center,
+              children: [
+                Stack(
+                  children: [
+                    QrImageView(
+                      data: _qrData,
+                      version: QrVersions.auto,
+                      size: _size,
+                      gapless: false,
+                      embeddedImage: AssetImage('assets/logo.png'),
+                      embeddedImageStyle: QrEmbeddedImageStyle(
+                        size: Size(40, 40),
+                      ),
+                    ),
+                    if (_timeout.value) ...[
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: Colors.black.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      const Positioned.fill(
+                        child: Icon(
+                          LucideIcons.rotateCw,
+                          size: 60,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                SizedBox(height: 10),
+                Text(value ? '二维码已过期' : '手机扫一扫'),
+                SizedBox(height: 10),
+                Text(
+                  value ? '点击二维码刷新' : '即可登录 / 注册',
+                  style: TextStyle(color: value ? Colors.redAccent : null),
+                ),
+              ],
+            );
+          },
+        ),
+      );
   }
 }
 
@@ -50,11 +169,11 @@ class _LoginFormState extends State<LoginForm> {
     return ShadForm(
       key: formKey,
       child: Column(
-        mainAxisAlignment: .center,
+        // mainAxisAlignment: .center,
         children: [
           Container(
             margin: EdgeInsets.symmetric(vertical: 20),
-            height: 120,
+            height: 100,
             child: Row(
               mainAxisAlignment: .center,
               children: [
@@ -162,6 +281,23 @@ class _LoginFormState extends State<LoginForm> {
             },
           ),
           const SizedBox(height: 26),
+          ShadSwitchFormField(
+            id: 'isLogin',
+            initialValue: isLogin.value,
+            inputLabel: Text('游客模式'),
+            onChanged: (v) {
+              setState(() {
+                isLogin.value = v;
+              });
+            },
+            // validator: (v) {
+            //   if (!v) {
+            //     return 'You must accept the terms and conditions';
+            //   }
+            //   return null;
+            // },
+          ),
+          const SizedBox(height: 26),
           ShadButton(
             size: ShadButtonSize.lg,
             width: double.infinity,
@@ -172,10 +308,18 @@ class _LoginFormState extends State<LoginForm> {
                 });
                 final value = formKey.currentState!.value;
                 print(value);
+                // 异步回调里要用 navigator，先在同步阶段捕获好
+                final navigator = Navigator.of(context);
                 Future.delayed(Duration(milliseconds: 2000), () {
+                  if (!mounted) return;
                   setState(() {
                     _loading = false;
                   });
+                  // 模拟登录成功；接真实接口后在成功回调里做同样两步即可：
+                  isLogin.value = true;
+                  // 关掉登录框（dialog 挂在 root navigator 上，
+                  // LoginForm 的 context 最近的 Navigator 就是它）
+                  navigator.pop();
                 });
               }
             },
