@@ -20,7 +20,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
   late Future<ChatSession> _sessionFuture;
   final chatData = ChatData.instance;
 
-  void _loadSession() async {
+  void _loadSession() {
     if (mounted) {
       _sessionFuture = chatData.loadSession();
     }
@@ -39,7 +39,9 @@ class _ChatMessageListState extends State<ChatMessageList> {
   }
 
   void _reload() {
-    setState(() => _loadSession());
+    setState(() {
+      _loadSession();
+    });
   }
 
   @override

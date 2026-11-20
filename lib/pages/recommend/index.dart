@@ -26,7 +26,15 @@ class _RecommendPageState extends State<RecommendPage> {
     _videos = loadVideos();
   }
 
-  void _reload() => setState(() => _videos = loadVideos());
+  // 注意：必须用块体。`setState(() => _videos = loadVideos())` 的箭头闭包
+  // 会把赋值表达式的值（一个 Future）返回给 setState，debug 模式下
+  // setState 会因“回调返回了 Future”直接抛错，不会 markNeedsBuild，
+  // 表现为请求成功但页面不刷新（release 模式没有断言所以看不出问题）。
+  void _reload() {
+    setState(() {
+      _videos = loadVideos();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

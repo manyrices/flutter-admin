@@ -17,13 +17,13 @@ class _UserPageState extends State<UserPage> {
   void initState() {
     super.initState();
     // 在当前这一帧渲染、布局绘制完成之后执行回调（只执行一次）
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowSignDialog());
+    // WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowSignDialog());
   }
 
-  void _maybeShowSignDialog() {
-    if (!mounted || isLogin.value) return;
-    showSignDialog(context);
-  }
+  // void _maybeShowSignDialog() {
+  //   if (!mounted || isLogin.value) return;
+  //   showSignDialog(context);
+  // }
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,10 @@
+import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
+import 'package:admin/config/store.dart';
+import 'package:admin/pages/user/sign.dart';
 import 'package:admin/widget/message.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 
 /// 统一响应结构。后端返回 { code, message, data } 时在此拆包
 class ApiResult<T> {
@@ -140,17 +144,40 @@ class Fetch {
   }
 }
 
-/// 请求拦截器：自动携带 token；401 时清登录态
+/// 请求拦截器：自动携带 token；未登录自动弹登录框；401 时清登录态
 class _AuthInterceptor extends Interceptor {
   static const _tokenKey = 'token';
+  static Future<void>? _blockFuture;
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     final token = AppStorage.getString(_tokenKey);
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
-    handler.next(options);
+    debugPrint(isLogin.value.toString());
+    if (isLogin.value) {
+      handler.next(options);
+      return;
+    }
+    final context = appRouter.routerDelegate.navigatorKey.currentContext;
+    if (context == null) return;
+    try {
+    //??= 最适合三类场景：
+    // 懒初始化：_client ??= HttpClient()
+    // 缓存/记忆化：_cache ??= await load()
+    // 并发去重（single-flight）：_future ??= doWork().whenComplete(() => _future = null)
+      _blockFuture ??= showSignDialog(context).whenComplete(() {
+        _blockFuture = null;
+      });
+      await _blockFuture;
+    } catch (e) {
+      handler.reject(DioException(
+        requestOptions: options,
+        error: ApiException(401, '未登录'),
+      ));
+    }
+    if (isLogin.value) handler.next(options);
   }
 
   @override

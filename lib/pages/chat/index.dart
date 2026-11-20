@@ -14,15 +14,20 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   late Future<List<UserInfo>> _userInfoList;
-
   @override
   void initState() {
     super.initState();
     _userInfoList = getUserInfoList();
   }
 
+  // 注意：这里必须用块体。箭头写法 `setState(() => _userInfoList = getUserInfoList())`
+  // 会把赋值表达式的值（一个 Future）返回给 setState；debug 模式下 setState 检测到
+  // 回调返回 Future 会直接抛错，导致 markNeedsBuild 不执行——请求照发，界面不刷新，
+  // 只有等别的重建（比如窗口尺寸变化）发生时才显示出来。release 模式没有断言，所以看不出来。
   void _reload() {
-    setState(() => _userInfoList = getUserInfoList());
+    setState(() {
+      _userInfoList = getUserInfoList();
+    });
   }
 
   @override
@@ -37,17 +42,16 @@ class _ChatPageState extends State<ChatPage> {
         future: _userInfoList,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return FeedPlaceholder(key: const ValueKey('error'), text: '列表加载失败', onRetry: _reload);
           }
           if (snapshot.hasError) {
-            // FutureBuilder 会把 Future 的错误吞进 snapshot，不主动打就看不到
-            return FeedPlaceholder(text: '列表加载失败', onRetry: _reload);
+            return FeedPlaceholder(key: const ValueKey('empty'), text: '列表加载失败', onRetry: _reload);
           }
           final userList = snapshot.requireData;
           if (userList.isEmpty) {
-            return FeedPlaceholder(text: '暂无数据', onRetry: _reload);
+            return FeedPlaceholder(key: const ValueKey('empty1'),text: '暂无数据', onRetry: _reload);
           }
-          return ChatView(userList: userList);
+          return ChatView(userList: userList, key: const ValueKey('chat'),);
         },
       ),
     );

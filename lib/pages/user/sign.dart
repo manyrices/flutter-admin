@@ -99,45 +99,48 @@ class _QRcodeState extends State<QRcode> {
         child: ValueListenableBuilder(
           valueListenable: _timeout,
           builder: (context, value, qrChild) {
-            return Column(
-              mainAxisAlignment: .center,
-              children: [
-                Stack(
-                  children: [
-                    QrImageView(
-                      data: _qrData,
-                      version: QrVersions.auto,
-                      size: _size,
-                      gapless: false,
-                      embeddedImage: AssetImage('assets/logo.png'),
-                      embeddedImageStyle: QrEmbeddedImageStyle(
-                        size: Size(40, 40),
-                      ),
-                    ),
-                    if (_timeout.value) ...[
-                      Positioned.fill(
-                        child: ColoredBox(
-                          color: Colors.black.withValues(alpha: 0.45),
+            return Container(
+              color: Colors.white,
+              child: Column(
+                mainAxisAlignment: .center,
+                children: [
+                  Stack(
+                    children: [
+                      QrImageView(
+                        data: _qrData,
+                        version: QrVersions.auto,
+                        size: _size,
+                        gapless: false,
+                        embeddedImage: AssetImage('assets/logo.png'),
+                        embeddedImageStyle: QrEmbeddedImageStyle(
+                          size: Size(40, 40),
                         ),
                       ),
-                      const Positioned.fill(
-                        child: Icon(
-                          LucideIcons.rotateCw,
-                          size: 60,
-                          color: Colors.white,
+                      if (_timeout.value) ...[
+                        Positioned.fill(
+                          child: ColoredBox(
+                            color: Colors.black.withValues(alpha: 0.45),
+                          ),
                         ),
-                      ),
+                        const Positioned.fill(
+                          child: Icon(
+                            LucideIcons.rotateCw,
+                            size: 60,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                SizedBox(height: 10),
-                Text(value ? '二维码已过期' : '手机扫一扫'),
-                SizedBox(height: 10),
-                Text(
-                  value ? '点击二维码刷新' : '即可登录 / 注册',
-                  style: TextStyle(color: value ? Colors.redAccent : null),
-                ),
-              ],
+                  ),
+                  SizedBox(height: 10),
+                  Text(value ? '二维码已过期' : '手机扫一扫'),
+                  SizedBox(height: 10),
+                  Text(
+                    value ? '点击二维码刷新' : '即可登录 / 注册',
+                    style: TextStyle(color: value ? Colors.redAccent : null),
+                  ),
+                ],
+              ),
             );
           },
         ),
@@ -288,7 +291,9 @@ class _LoginFormState extends State<LoginForm> {
             onChanged: (v) {
               setState(() {
                 isLogin.value = v;
+                if (v == true) Navigator.pop(context);
               });
+
             },
             // validator: (v) {
             //   if (!v) {
