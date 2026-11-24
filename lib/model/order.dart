@@ -1,8 +1,8 @@
 import 'dart:ui';
 
 import 'package:admin/utils/utils.dart';
-import 'package:json_annotation/json_annotation.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:json_annotation/json_annotation.dart';
 part 'order.g.dart';
 
 class OrderQuery {

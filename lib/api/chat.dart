@@ -1,7 +1,9 @@
 import 'package:admin/config/fetch.dart';
 import 'package:admin/model/chat.dart';
+import 'package:admin/model/global.dart';
 import 'package:admin/model/unread_count.dart';
 import 'package:admin/model/user_info.dart';
+
 
 Future<List<UserInfo>> getUserInfoList() async {
   final list = await Fetch.get<List<dynamic>>('/users/raw');
@@ -48,4 +50,16 @@ Future<UnreadCountData> getUnreadCount() async {
     throw ApiException(-1, '返回消息有误，请联系管理员');
   }
   return data;
+}
+
+Future<ResponsePageList<UserInfo>> getUserPageList(QueryPageList data) async {
+  final value = await Fetch.post('/users/page',data: {
+    'pageIndex': data.pageIndex,
+    'pageSize': data.pageSize,
+    'name': data.name
+  });
+  if (value == null) {
+    throw ApiException(-1, '没有用户信息');
+  }
+  return ResponsePageList.fromJson(value, UserInfo.fromJson);
 }
