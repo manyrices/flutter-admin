@@ -192,7 +192,6 @@ Widget orderCard(OrderElement item, bool isLarger) {
           ),
         ),
       );
-      ;
     },
   );
 }
