@@ -52,11 +52,11 @@ Future<UnreadCountData> getUnreadCount() async {
   return data;
 }
 
-Future<ResponsePageList<UserInfo>> getUserPageList(QueryPageList data) async {
+Future<ResponsePageList<UserInfo>> getUserPageList(PageList data) async {
   final value = await Fetch.post('/users/page',data: {
     'pageIndex': data.pageIndex,
     'pageSize': data.pageSize,
-    'name': data.name
+    'nickname': data.nickname
   });
   if (value == null) {
     throw ApiException(-1, '没有用户信息');

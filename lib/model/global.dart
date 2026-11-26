@@ -1,12 +1,14 @@
-class QueryPageList {
+class PageList {
   int pageIndex;
   int pageSize;
-  String name;
+  String? name;
+  String? nickname;
 
-  QueryPageList({
+  PageList({
     required this.pageIndex,
     required this.pageSize,
-    required this.name,
+    this.name,
+    this.nickname,
   });
 }
 

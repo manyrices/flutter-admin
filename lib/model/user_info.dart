@@ -45,6 +45,9 @@ class UserInfo {
     required this.enterpriseVerifyReason,
     required this.followStatus,
     required this.followerStatus,
+    required this.followerCount,
+    required this.followingCount,
+    required this.totalFavorited,
     required this.hasEAccountRole,
     required this.imActiveness,
     required this.imRoleIds,
@@ -75,6 +78,9 @@ class UserInfo {
   final String? enterpriseVerifyReason;
   final int? followStatus;
   final int? followerStatus;
+  final int? followerCount;
+  final int? followingCount;
+  final int? totalFavorited;
   final bool? hasEAccountRole;
   final int? imActiveness;
   final List<dynamic> imRoleIds;
@@ -110,6 +116,9 @@ class UserInfo {
       enterpriseVerifyReason: json["enterprise_verify_reason"],
       followStatus: json["follow_status"],
       followerStatus: json["follower_status"],
+      followerCount: json["follower_count"],
+      followingCount: json["following_count"],
+      totalFavorited: json["total_favorited"],
       hasEAccountRole: json["has_e_account_role"],
       imActiveness: json["im_activeness"],
       imRoleIds: json["im_role_ids"] == null

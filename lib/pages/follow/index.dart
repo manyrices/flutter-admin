@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:admin/pages/follow/button.dart';
 import 'package:admin/pages/follow/user_data.dart';
+import 'package:admin/pages/follow/videos_info.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-
-// const bgImgUrl = 'https://i0.hdslb.com/bfs/space/cb1c3ef50e22b6096fde67febe863494caefebad.png@732w_170h_1c.webp';
 
 class FollowPage extends StatefulWidget {
   const FollowPage({super.key});
@@ -34,7 +34,23 @@ class _FollowPageState extends State<FollowPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(child: _LargerrList(userData: userData));
+    return Scaffold(
+      appBar: AppBar(
+        scrolledUnderElevation: 0.0,
+        title: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 350),
+          child: ShadInput(
+            placeholder: Text('输入关键词'),
+            trailing: Icon(LucideIcons.search),
+            onSubmitted: (value) {
+              final text = value.trim();
+              userData.fetchByName(text);
+            },
+          ),
+        ),
+      ),
+      body: _LargerrList(userData: userData),
+    );
   }
 }
 
@@ -89,7 +105,11 @@ class _LargerrList extends StatelessWidget {
               child: InkWell(
                 splashColor: Colors.blue.withAlpha(30),
                 onTap: () {
-                  print(item.nickname);
+                  showShadSheet(
+                    context: context,
+                    side: ShadSheetSide.right,
+                    builder: ((context) => VideosSheet(user: item)),
+                  );
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -103,9 +123,20 @@ class _LargerrList extends StatelessWidget {
                       final signatureText = signature.isEmpty
                           ? '该用户很懒，没有签名'
                           : signature;
-                      final avatarSize = constraints.maxHeight.isFinite
-                          ? math.min(80.0, constraints.maxHeight)
-                          : 80.0;
+                      final avatarSize = math.min(
+                        80.0,
+                        math.min(
+                          constraints.maxHeight.isFinite
+                              ? constraints.maxHeight
+                              : 80.0,
+                          constraints.maxWidth * 0.45,
+                        ),
+                      );
+                      // 右侧文本宽度；内容高于卡片时整体等比缩小，缩放页面也不会溢出
+                      final textWidth = math.max(
+                        0.0,
+                        constraints.maxWidth - avatarSize - 12,
+                      );
                       final avatarPlaceholder = ColoredBox(
                         color: colorScheme.muted,
                         child: Icon(
@@ -130,38 +161,47 @@ class _LargerrList extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.nickname ?? '默认用户',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Tooltip(
-                                  message: signatureText,
-                                  child: ShadGestureDetector(
-                                    child: Text(
-                                      signatureText,
+                          SizedBox(
+                            width: textWidth,
+                            // **FittedBox 作用：对子组件进行等比例缩放 + 内部定位**，解决文本 / 内容溢出，常用于自适应文字
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: SizedBox(
+                                width: textWidth,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.nickname ?? '默认用户',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: colorScheme.mutedForeground,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 18,
                                       ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 4),
+                                    Tooltip(
+                                      message: signatureText,
+                                      child: ShadGestureDetector(
+                                        child: Text(
+                                          signatureText,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: colorScheme.mutedForeground,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    FollowButton(),
+                                  ],
                                 ),
-                                const SizedBox(height: 4),
-                                _FollowButton(),
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -178,59 +218,4 @@ class _LargerrList extends StatelessWidget {
   }
 }
 
-class _FollowButton extends StatefulWidget {
-  @override
-  State<_FollowButton> createState() {
-    return _FollowButtonState();
-  }
-}
 
-class _FollowButtonState extends State<_FollowButton> {
-  bool _status = true;
-  bool _loading = false;
-  Timer? _timer;
-  @override
-  Widget build(BuildContext context) {
-    final colorTheme = ShadTheme.of(context).colorScheme;
-    final icon = _loading
-        ? Center(
-            child: SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator.adaptive(),
-            ),
-          )
-        : Icon(
-            _status ? LucideIcons.menu : LucideIcons.plus,
-            color: _status ? colorTheme.primary : colorTheme.primaryForeground,
-          );
-    return ShadButton.outline(
-      hoverBackgroundColor: _status
-          ? colorTheme.primaryForeground
-          : Colors.blueAccent,
-      backgroundColor: _status
-          ? colorTheme.primaryForeground
-          : Colors.blueAccent,
-      enabled: !_loading,
-      leading: icon,
-      child: Text(
-        _status ? '已关注' : '关注',
-        style: TextStyle(
-          color: _status ? colorTheme.primary : colorTheme.primaryForeground,
-        ),
-      ),
-      onPressed: () {
-        _timer?.cancel();
-        setState(() {
-          _loading = true;
-        });
-        _timer = Timer(const Duration(seconds: 2), () {
-          setState(() {
-            _loading = false;
-            _status = !_status;
-          });
-        });
-      },
-    );
-  }
-}

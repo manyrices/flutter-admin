@@ -4,7 +4,7 @@ import 'package:admin/model/user_info.dart';
 import 'package:flutter/material.dart';
 
 class UserData {
-  final _query = QueryPageList(pageIndex: 1, pageSize: 10, name: '');
+  final _query = PageList(pageIndex: 1, pageSize: 10, name: '');
   int _totalPages = 0;
   final list = ValueNotifier<List<UserInfo>>([]);
   void fetchData() async {
@@ -17,8 +17,8 @@ class UserData {
     _query.pageIndex += 1;
     fetchData();
   }
-  void fetchByName(String name) {
-    _query.name = name;
+  void fetchByName(String nickname) {
+    _query.nickname = nickname;
     _query.pageIndex = 1;
     list.value.clear();
     fetchData();
