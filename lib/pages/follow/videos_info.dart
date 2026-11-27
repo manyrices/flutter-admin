@@ -4,6 +4,7 @@ import 'package:admin/model/user_info.dart';
 import 'package:admin/model/video.dart';
 import 'package:admin/pages/follow/button.dart';
 import 'package:admin/utils/utils.dart';
+import 'package:admin/widget/expandable_text.dart';
 import 'package:admin/widget/feed_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_layout_grid/flutter_layout_grid.dart';
@@ -44,7 +45,7 @@ class VideoScaffold extends StatelessWidget {
               ),
               Text(
                 desc,
-                style: TextStyle(color: colorTheme.secondaryForeground),
+                style: TextStyle(color: colorTheme.mutedForeground),
               ),
             ],
           ),
@@ -146,8 +147,10 @@ class VideoScaffold extends StatelessWidget {
                     user.nickname ?? '未知用户',
                     style: TextStyle(fontSize: 22),
                   ).inGridArea('nickname'),
-                  Text(user.signature == '' ? '用户很懒，没留下什么信息' : user.signature!)
-                      .inGridArea('extra'),
+                  ExpandableText(
+                    user.signature == '' ? '用户很懒，没留下什么信息' : user.signature!,
+                    maxLines: 4,
+                  ).inGridArea('extra'),
                 ],
               ),
             ),

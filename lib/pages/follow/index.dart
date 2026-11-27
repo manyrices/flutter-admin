@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:admin/pages/chat/chat_view.dart';
 import 'package:admin/pages/follow/button.dart';
 import 'package:admin/pages/follow/user_data.dart';
 import 'package:admin/pages/follow/videos_info.dart';
@@ -48,13 +49,22 @@ class _FollowPageState extends State<FollowPage> {
           ),
         ),
       ),
-      body: _LargerrList(userData: userData),
+      body: ShadResponsiveBuilder(
+        builder: (context, breakpoint) {
+          final isLarger = breakpoint >= ShadTheme.of(context).breakpoints.lg;
+          if (isLarger) {
+            return _FollowWebList(userData: userData);
+          } else {
+            return _FollowPhoneList(userData: userData);
+          }
+        },
+      ),
     );
   }
 }
 
-class _LargerrList extends StatelessWidget {
-  const _LargerrList({required this.userData});
+class _FollowWebList extends StatelessWidget {
+  const _FollowWebList({required this.userData});
   final UserData userData;
 
   Widget widgetForLoad() {
@@ -217,4 +227,69 @@ class _LargerrList extends StatelessWidget {
   }
 }
 
+class _FollowPhoneList extends StatelessWidget {
+  const _FollowPhoneList({required this.userData});
+  final UserData userData;
+  Widget widgetForLoad() {
+    return VisibilityDetector(
+      key: Key('my-widget-key'),
+      onVisibilityChanged: (_) {
+        userData.fetchNexeData();
+      },
+      child: SizedBox.square(dimension: 20),
+    );
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = ShadTheme.of(context).colorScheme;
+    return ValueListenableBuilder(
+      valueListenable: userData.list,
+      builder: (context, value, child) {
+        return ListView.separated(
+          itemCount: value.length + 1,
+          separatorBuilder: (_, _) => Divider(
+            height: 5,
+            thickness: 0.5,
+            indent: 70,
+            endIndent: 20,
+            color: colorScheme.mutedForeground,
+          ),
+          itemBuilder: (context, index) {
+            if (value.isEmpty) {
+              return FeedPlaceholder(
+                key: const ValueKey('empty1'),
+                text: '暂无数据',
+                onRetry: userData.fetchData,
+              );
+            }
+            if (index == value.length) {
+              return widgetForLoad();
+            }
+            final item = value[index];
+            final urls = item.avatarThumb?.urlList ?? const <String>[];
+            final avatarUrl = urls.isEmpty ? '' : urls.first;
+            final signature = item.signature?.trim() ?? '';
+            return ListTile(
+              onTap: () {
+                Navigator.of(context).push(slideRoute(VideoScaffold(user: item)));
+              },
+              leading: ShadAvatar(avatarUrl),
+              title: Text(
+                item.nickname ?? '未知用户',
+                style: TextStyle(fontSize: 20),
+              ),
+              subtitle: Text(
+                signature,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: colorScheme.mutedForeground),
+              ),
+              trailing: FollowButton(),
+            );
+          },
+        );
+      },
+    );
+  }
+}
