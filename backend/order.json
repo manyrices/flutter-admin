@@ -1,0 +1,1294 @@
+{
+  "data": [
+    {
+      "id": "ord_202605180001",
+      "orderNumber": "SO202605180001",
+      "shop": {
+        "id": "shop_001",
+        "name": "优品服饰旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PAID",
+      "statusLabel": "已付款",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "PROCESSING",
+      "customer": {
+        "id": "cust_10086",
+        "name": "张伟",
+        "email": "zhangwei@example.com",
+        "phone": "13800138000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "广东省",
+        "city": "深圳市",
+        "district": "南山区",
+        "street": "科技园南路 88 号",
+        "postalCode": "518000",
+        "recipient": "张伟",
+        "phone": "13800138000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "北京市",
+        "city": "北京市",
+        "district": "海淀区",
+        "street": "中关村大街 1 号",
+        "postalCode": "100080"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "299.00",
+        "discount": "20.00",
+        "shippingCost": "10.00",
+        "tax": "0.00",
+        "total": "289.00",
+        "paidAmount": "289.00"
+      },
+      "items": [
+        {
+          "productId": "prod_1001",
+          "sku": "SKU-BLK-L",
+          "name": "经典款纯棉 T 恤",
+          "spec": "黑色 / L",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 2,
+          "unitPrice": "99.00",
+          "totalPrice": "198.00"
+        },
+        {
+          "productId": "prod_1002",
+          "sku": "SKU-CAP-ONE",
+          "name": "男女同款百搭软顶纯色简约棒球帽",
+          "spec": "黑色 / 均码",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "101.00",
+          "totalPrice": "101.00"
+        }
+      ],
+      "notes": "请尽快发货，谢谢",
+      "createdAt": "2026-05-18T10:23:00+08:00",
+      "paidAt": "2026-05-18T10:25:30+08:00",
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605170002",
+      "orderNumber": "SO202605170002",
+      "shop": {
+        "id": "shop_002",
+        "name": "生活美学家居馆",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "SHIPPED",
+      "statusLabel": "已发货",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "SHIPPED",
+      "customer": {
+        "id": "cust_10087",
+        "name": "李娜",
+        "email": "lina@example.com",
+        "phone": "13900139000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "上海市",
+        "city": "上海市",
+        "district": "浦东新区",
+        "street": "张江路 100 号",
+        "postalCode": "201203",
+        "recipient": "李娜",
+        "phone": "13900139000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "上海市",
+        "city": "上海市",
+        "district": "徐汇区",
+        "street": "漕溪北路 88 号",
+        "postalCode": "200030"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "159.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "159.00",
+        "paidAmount": "159.00"
+      },
+      "items": [
+        {
+          "productId": "prod_2001",
+          "sku": "SKU-MUG-WHT",
+          "name": "陶瓷马克杯",
+          "spec": "白色 / 350ml",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "159.00",
+          "totalPrice": "159.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-17T14:05:00+08:00",
+      "paidAt": "2026-05-17T14:06:12+08:00",
+      "shippedAt": "2026-05-18T09:30:00+08:00",
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605160003",
+      "orderNumber": "SO202605160003",
+      "shop": {
+        "id": "shop_003",
+        "name": "疾风运动专营店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PENDING_PAYMENT",
+      "statusLabel": "待付款",
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "UNFULFILLED",
+      "customer": {
+        "id": "cust_10088",
+        "name": "王强",
+        "email": "wangqiang@example.com",
+        "phone": "13700137000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "北京市",
+        "city": "北京市",
+        "district": "朝阳区",
+        "street": "建国路 66 号",
+        "postalCode": "100025",
+        "recipient": "王强",
+        "phone": "13700137000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "北京市",
+        "city": "北京市",
+        "district": "海淀区",
+        "street": "学院路 30 号",
+        "postalCode": "100083"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "499.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "499.00",
+        "paidAmount": "0.00"
+      },
+      "items": [
+        {
+          "productId": "prod_3001",
+          "sku": "SKU-SHOES-42",
+          "name": "轻量跑步鞋",
+          "spec": "灰色 / 42",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "499.00",
+          "totalPrice": "499.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-16T20:11:00+08:00",
+      "paidAt": null,
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605150004",
+      "orderNumber": "SO202605150004",
+      "shop": {
+        "id": "shop_001",
+        "name": "优品服饰旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "DELIVERED",
+      "statusLabel": "已送达",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10089",
+        "name": "赵敏",
+        "email": "zhaomin@example.com",
+        "phone": "13600136000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "浙江省",
+        "city": "杭州市",
+        "district": "西湖区",
+        "street": "文三路 200 号",
+        "postalCode": "310012",
+        "recipient": "赵敏",
+        "phone": "13600136000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "浙江省",
+        "city": "宁波市",
+        "district": "鄞州区",
+        "street": "中山东路 999 号",
+        "postalCode": "315100"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "88.00",
+        "discount": "8.00",
+        "shippingCost": "6.00",
+        "tax": "0.00",
+        "total": "86.00",
+        "paidAmount": "86.00"
+      },
+      "items": [
+        {
+          "productId": "prod_4001",
+          "sku": "SKU-SOCK-3P",
+          "name": "纯棉中筒袜三双装",
+          "spec": "混色 / 均码",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "88.00",
+          "totalPrice": "88.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-15T09:40:00+08:00",
+      "paidAt": "2026-05-15T09:42:15+08:00",
+      "shippedAt": "2026-05-16T11:00:00+08:00",
+      "deliveredAt": "2026-05-17T16:20:00+08:00"
+    },
+    {
+      "id": "ord_202605140005",
+      "orderNumber": "SO202605140005",
+      "shop": {
+        "id": "shop_004",
+        "name": "城市通勤箱包店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "CANCELLED",
+      "statusLabel": "已取消",
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "CANCELLED",
+      "customer": {
+        "id": "cust_10090",
+        "name": "陈杰",
+        "email": "chenjie@example.com",
+        "phone": "13500135000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "江苏省",
+        "city": "南京市",
+        "district": "鼓楼区",
+        "street": "中山北路 50 号",
+        "postalCode": "210009",
+        "recipient": "陈杰",
+        "phone": "13500135000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "江苏省",
+        "city": "苏州市",
+        "district": "姑苏区",
+        "street": "人民路 100 号",
+        "postalCode": "215002"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "259.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "259.00",
+        "paidAmount": "0.00"
+      },
+      "items": [
+        {
+          "productId": "prod_5001",
+          "sku": "SKU-BAG-BLK",
+          "name": "通勤双肩包",
+          "spec": "黑色 / 20L",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "259.00",
+          "totalPrice": "259.00"
+        }
+      ],
+      "notes": "下单后取消",
+      "createdAt": "2026-05-14T15:30:00+08:00",
+      "paidAt": null,
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605130006",
+      "orderNumber": "SO202605130006",
+      "shop": {
+        "id": "shop_005",
+        "name": "声动数码专营店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "REFUNDING",
+      "statusLabel": "退款中",
+      "paymentStatus": "REFUNDING",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10091",
+        "name": "刘洋",
+        "email": "liuyang@example.com",
+        "phone": "13400134000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "四川省",
+        "city": "成都市",
+        "district": "武侯区",
+        "street": "天府大道 300 号",
+        "postalCode": "610041",
+        "recipient": "刘洋",
+        "phone": "13400134000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "四川省",
+        "city": "成都市",
+        "district": "锦江区",
+        "street": "春熙路 8 号",
+        "postalCode": "610016"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "399.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "399.00",
+        "paidAmount": "399.00"
+      },
+      "items": [
+        {
+          "productId": "prod_6001",
+          "sku": "SKU-HEADPHONE-WHT",
+          "name": "无线降噪耳机",
+          "spec": "白色 / 标准版",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "399.00",
+          "totalPrice": "399.00"
+        }
+      ],
+      "notes": "音质不符合预期，申请退款",
+      "createdAt": "2026-05-13T11:20:00+08:00",
+      "paidAt": "2026-05-13T11:22:00+08:00",
+      "shippedAt": "2026-05-14T10:00:00+08:00",
+      "deliveredAt": "2026-05-15T14:30:00+08:00"
+    },
+    {
+      "id": "ord_202605120007",
+      "orderNumber": "SO202605120007",
+      "shop": {
+        "id": "shop_006",
+        "name": "文墨文具旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PAID",
+      "statusLabel": "已付款",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "PROCESSING",
+      "customer": {
+        "id": "cust_10092",
+        "name": "周婷",
+        "email": "zhouting@example.com",
+        "phone": "13300133000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "湖北省",
+        "city": "武汉市",
+        "district": "洪山区",
+        "street": "珞喻路 100 号",
+        "postalCode": "430070",
+        "recipient": "周婷",
+        "phone": "13300133000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "湖北省",
+        "city": "武汉市",
+        "district": "江汉区",
+        "street": "解放大道 688 号",
+        "postalCode": "430030"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "128.00",
+        "discount": "10.00",
+        "shippingCost": "8.00",
+        "tax": "0.00",
+        "total": "126.00",
+        "paidAmount": "126.00"
+      },
+      "items": [
+        {
+          "productId": "prod_7001",
+          "sku": "SKU-NOTEBOOK-A5",
+          "name": "A5 硬皮笔记本",
+          "spec": "藏青 / A5",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 2,
+          "unitPrice": "64.00",
+          "totalPrice": "128.00"
+        }
+      ],
+      "notes": "请开发票",
+      "createdAt": "2026-05-12T19:05:00+08:00",
+      "paidAt": "2026-05-12T19:07:30+08:00",
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605110008",
+      "orderNumber": "SO202605110008",
+      "shop": {
+        "id": "shop_003",
+        "name": "疾风运动专营店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "SHIPPED",
+      "statusLabel": "已发货",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "SHIPPED",
+      "customer": {
+        "id": "cust_10093",
+        "name": "吴磊",
+        "email": "wulei@example.com",
+        "phone": "13200132000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "福建省",
+        "city": "厦门市",
+        "district": "思明区",
+        "street": "厦禾路 80 号",
+        "postalCode": "361001",
+        "recipient": "吴磊",
+        "phone": "13200132000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "福建省",
+        "city": "福州市",
+        "district": "鼓楼区",
+        "street": "五四路 210 号",
+        "postalCode": "350003"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "699.00",
+        "discount": "50.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "649.00",
+        "paidAmount": "649.00"
+      },
+      "items": [
+        {
+          "productId": "prod_8001",
+          "sku": "SKU-JACKET-BLK-M",
+          "name": "防风冲锋衣",
+          "spec": "黑色 / M",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "699.00",
+          "totalPrice": "699.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-11T08:15:00+08:00",
+      "paidAt": "2026-05-11T08:16:45+08:00",
+      "shippedAt": "2026-05-12T09:20:00+08:00",
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605100009",
+      "orderNumber": "SO202605100009",
+      "shop": {
+        "id": "shop_007",
+        "name": "极客数码配件店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "DELIVERED",
+      "statusLabel": "已送达",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10094",
+        "name": "郑爽",
+        "email": "zhengshuang@example.com",
+        "phone": "13100131000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "陕西省",
+        "city": "西安市",
+        "district": "雁塔区",
+        "street": "高新路 25 号",
+        "postalCode": "710065",
+        "recipient": "郑爽",
+        "phone": "13100131000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "陕西省",
+        "city": "西安市",
+        "district": "碑林区",
+        "street": "南大街 30 号",
+        "postalCode": "710002"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "45.00",
+        "discount": "0.00",
+        "shippingCost": "5.00",
+        "tax": "0.00",
+        "total": "50.00",
+        "paidAmount": "50.00"
+      },
+      "items": [
+        {
+          "productId": "prod_9001",
+          "sku": "SKU-CABLE-1M",
+          "name": "Type‑C 快充数据线",
+          "spec": "白色 / 1m",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "45.00",
+          "totalPrice": "45.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-10T13:00:00+08:00",
+      "paidAt": "2026-05-10T13:01:20+08:00",
+      "shippedAt": "2026-05-10T18:00:00+08:00",
+      "deliveredAt": "2026-05-11T12:10:00+08:00"
+    },
+    {
+      "id": "ord_202605090010",
+      "orderNumber": "SO202605090010",
+      "shop": {
+        "id": "shop_008",
+        "name": "智联智能穿戴旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PENDING_PAYMENT",
+      "statusLabel": "待付款",
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "UNFULFILLED",
+      "customer": {
+        "id": "cust_10095",
+        "name": "孙丽",
+        "email": "sunli@example.com",
+        "phone": "13000130000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "山东省",
+        "city": "青岛市",
+        "district": "市南区",
+        "street": "香港中路 60 号",
+        "postalCode": "266071",
+        "recipient": "孙丽",
+        "phone": "13000130000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "山东省",
+        "city": "济南市",
+        "district": "历下区",
+        "street": "泉城路 150 号",
+        "postalCode": "250011"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "1099.00",
+        "discount": "100.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "999.00",
+        "paidAmount": "0.00"
+      },
+      "items": [
+        {
+          "productId": "prod_10001",
+          "sku": "SKU‑WATCH‑SLV",
+          "name": "智能运动手表",
+          "spec": "银色 / 硅胶表带",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "1099.00",
+          "totalPrice": "1099.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-09T21:40:00+08:00",
+      "paidAt": null,
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605080011",
+      "orderNumber": "SO202605080011",
+      "shop": {
+        "id": "shop_009",
+        "name": "键客外设专营店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "REFUNDED",
+      "statusLabel": "退款完成",
+      "paymentStatus": "REFUNDED",
+      "fulfillmentStatus": "CANCELLED",
+      "customer": {
+        "id": "cust_10096",
+        "name": "马超",
+        "email": "machao@example.com",
+        "phone": "18800188000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "河南省",
+        "city": "郑州市",
+        "district": "金水区",
+        "street": "花园路 120 号",
+        "postalCode": "450003",
+        "recipient": "马超",
+        "phone": "18800188000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "河南省",
+        "city": "洛阳市",
+        "district": "西工区",
+        "street": "中州中路 200 号",
+        "postalCode": "471000"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "329.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "329.00",
+        "paidAmount": "329.00"
+      },
+      "items": [
+        {
+          "productId": "prod_11001",
+          "sku": "SKU‑KEYBOARD‑BLK",
+          "name": "机械键盘",
+          "spec": "黑色 / 青轴",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "329.00",
+          "totalPrice": "329.00"
+        }
+      ],
+      "notes": "重复下单，已退款",
+      "createdAt": "2026-05-08T16:22:00+08:00",
+      "paidAt": "2026-05-08T16:23:10+08:00",
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605070012",
+      "orderNumber": "SO202605070012",
+      "shop": {
+        "id": "shop_001",
+        "name": "优品服饰旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "DELIVERED",
+      "statusLabel": "已送达",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10097",
+        "name": "黄晓",
+        "email": "huangxiao@example.com",
+        "phone": "18600186000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "湖南省",
+        "city": "长沙市",
+        "district": "岳麓区",
+        "street": "麓山南路 30 号",
+        "postalCode": "410012",
+        "recipient": "黄晓",
+        "phone": "18600186000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "湖南省",
+        "city": "长沙市",
+        "district": "芙蓉区",
+        "street": "五一大道 100 号",
+        "postalCode": "410005"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "236.00",
+        "discount": "16.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "220.00",
+        "paidAmount": "220.00"
+      },
+      "items": [
+        {
+          "productId": "prod_12001",
+          "sku": "SKU‑TSHIRT‑WHT‑M",
+          "name": "基础款圆领 T 恤",
+          "spec": "白色 / M",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 2,
+          "unitPrice": "79.00",
+          "totalPrice": "158.00"
+        },
+        {
+          "productId": "prod_12002",
+          "sku": "SKU‑BELT‑BRN",
+          "name": "真皮腰带",
+          "spec": "棕色 / 110cm",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "78.00",
+          "totalPrice": "78.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-07T10:00:00+08:00",
+      "paidAt": "2026-05-07T10:02:00+08:00",
+      "shippedAt": "2026-05-08T08:30:00+08:00",
+      "deliveredAt": "2026-05-09T15:45:00+08:00"
+    },
+    {
+      "id": "ord_202605060013",
+      "orderNumber": "SO202605060013",
+      "shop": {
+        "id": "shop_010",
+        "name": "平板之家数码店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PAID",
+      "statusLabel": "已付款",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "PROCESSING",
+      "customer": {
+        "id": "cust_10098",
+        "name": "林峰",
+        "email": "linfeng@example.com",
+        "phone": "18500185000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "广东省",
+        "city": "广州市",
+        "district": "天河区",
+        "street": "天河路 200 号",
+        "postalCode": "510620",
+        "recipient": "林峰",
+        "phone": "18500185000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "广东省",
+        "city": "深圳市",
+        "district": "福田区",
+        "street": "深南大道 6011 号",
+        "postalCode": "518026"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "2199.00",
+        "discount": "200.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "1999.00",
+        "paidAmount": "1999.00"
+      },
+      "items": [
+        {
+          "productId": "prod_13001",
+          "sku": "SKU‑TABLET‑128",
+          "name": "10 英寸平板电脑",
+          "spec": "深空灰 / 128GB",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "2199.00",
+          "totalPrice": "2199.00"
+        }
+      ],
+      "notes": "需要发票",
+      "createdAt": "2026-05-06T14:30:00+08:00",
+      "paidAt": "2026-05-06T14:32:00+08:00",
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605050014",
+      "orderNumber": "SO202605050014",
+      "shop": {
+        "id": "shop_002",
+        "name": "生活美学家居馆",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "SHIPPED",
+      "statusLabel": "已发货",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "SHIPPED",
+      "customer": {
+        "id": "cust_10099",
+        "name": "何静",
+        "email": "hejing@example.com",
+        "phone": "18400184000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "天津市",
+        "city": "天津市",
+        "district": "和平区",
+        "street": "南京路 50 号",
+        "postalCode": "300040",
+        "recipient": "何静",
+        "phone": "18400184000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "天津市",
+        "city": "天津市",
+        "district": "河西区",
+        "street": "友谊路 30 号",
+        "postalCode": "300061"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "68.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "68.00",
+        "paidAmount": "68.00"
+      },
+      "items": [
+        {
+          "productId": "prod_14001",
+          "sku": "SKU‑BOTTLE‑BLU",
+          "name": "保温水杯",
+          "spec": "蓝色 / 500ml",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "68.00",
+          "totalPrice": "68.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-05T09:12:00+08:00",
+      "paidAt": "2026-05-05T09:13:40+08:00",
+      "shippedAt": "2026-05-06T10:00:00+08:00",
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605040015",
+      "orderNumber": "SO202605040015",
+      "shop": {
+        "id": "shop_011",
+        "name": "舒适办公家具馆",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "CANCELLED",
+      "statusLabel": "已取消",
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "CANCELLED",
+      "customer": {
+        "id": "cust_10100",
+        "name": "罗兵",
+        "email": "luobing@example.com",
+        "phone": "18300183000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "重庆市",
+        "city": "重庆市",
+        "district": "渝中区",
+        "street": "解放碑步行街 1 号",
+        "postalCode": "400010",
+        "recipient": "罗兵",
+        "phone": "18300183000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "重庆市",
+        "city": "重庆市",
+        "district": "江北区",
+        "street": "建新北路 100 号",
+        "postalCode": "400020"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "1580.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "1580.00",
+        "paidAmount": "0.00"
+      },
+      "items": [
+        {
+          "productId": "prod_15001",
+          "sku": "SKU‑CHAIR‑ERG",
+          "name": "人体工学办公椅",
+          "spec": "灰色 / 人体工学",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "1580.00",
+          "totalPrice": "1580.00"
+        }
+      ],
+      "notes": "超时未支付自动取消",
+      "createdAt": "2026-05-04T11:00:00+08:00",
+      "paidAt": null,
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605030016",
+      "orderNumber": "SO202605030016",
+      "shop": {
+        "id": "shop_002",
+        "name": "生活美学家居馆",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "DELIVERED",
+      "statusLabel": "已送达",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10101",
+        "name": "高峰",
+        "email": "gaofeng@example.com",
+        "phone": "18200182000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "辽宁省",
+        "city": "沈阳市",
+        "district": "和平区",
+        "street": "太原街 88 号",
+        "postalCode": "110001",
+        "recipient": "高峰",
+        "phone": "18200182000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "辽宁省",
+        "city": "大连市",
+        "district": "中山区",
+        "street": "人民路 15 号",
+        "postalCode": "116001"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "159.00",
+        "discount": "9.00",
+        "shippingCost": "6.00",
+        "tax": "0.00",
+        "total": "156.00",
+        "paidAmount": "156.00"
+      },
+      "items": [
+        {
+          "productId": "prod_16001",
+          "sku": "SKU‑TOWEL‑GRY",
+          "name": "纯棉浴巾",
+          "spec": "灰色 / 浴巾",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "159.00",
+          "totalPrice": "159.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-03T08:45:00+08:00",
+      "paidAt": "2026-05-03T08:47:00+08:00",
+      "shippedAt": "2026-05-04T09:00:00+08:00",
+      "deliveredAt": "2026-05-05T14:20:00+08:00"
+    },
+    {
+      "id": "ord_202605020017",
+      "orderNumber": "SO202605020017",
+      "shop": {
+        "id": "shop_012",
+        "name": "衣品女装旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "PENDING_PAYMENT",
+      "statusLabel": "待付款",
+      "paymentStatus": "UNPAID",
+      "fulfillmentStatus": "UNFULFILLED",
+      "customer": {
+        "id": "cust_10102",
+        "name": "曹颖",
+        "email": "caoying@example.com",
+        "phone": "18100181000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "安徽省",
+        "city": "合肥市",
+        "district": "蜀山区",
+        "street": "长江西路 100 号",
+        "postalCode": "230031",
+        "recipient": "曹颖",
+        "phone": "18100181000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "安徽省",
+        "city": "合肥市",
+        "district": "庐阳区",
+        "street": "长江中路 150 号",
+        "postalCode": "230001"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "358.00",
+        "discount": "30.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "328.00",
+        "paidAmount": "0.00"
+      },
+      "items": [
+        {
+          "productId": "prod_17001",
+          "sku": "SKU‑SKIRT‑BLK‑S",
+          "name": "半身裙",
+          "spec": "黑色 / S",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "199.00",
+          "totalPrice": "199.00"
+        },
+        {
+          "productId": "prod_17002",
+          "sku": "SKU‑BLOUSE‑WHT‑M",
+          "name": "雪纺衬衫",
+          "spec": "白色 / M",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "159.00",
+          "totalPrice": "159.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-02T22:10:00+08:00",
+      "paidAt": null,
+      "shippedAt": null,
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202605010018",
+      "orderNumber": "SO202605010018",
+      "shop": {
+        "id": "shop_013",
+        "name": "星辰手机旗舰店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "SHIPPED",
+      "statusLabel": "已发货",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "SHIPPED",
+      "customer": {
+        "id": "cust_10103",
+        "name": "邓超",
+        "email": "dengchao@example.com",
+        "phone": "18000180000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "江西省",
+        "city": "南昌市",
+        "district": "东湖区",
+        "street": "八一大道 200 号",
+        "postalCode": "330006",
+        "recipient": "邓超",
+        "phone": "18000180000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "江西省",
+        "city": "赣州市",
+        "district": "章贡区",
+        "street": "文清路 1 号",
+        "postalCode": "341000"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "1299.00",
+        "discount": "100.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "1199.00",
+        "paidAmount": "1199.00"
+      },
+      "items": [
+        {
+          "productId": "prod_18001",
+          "sku": "SKU‑PHONE‑256",
+          "name": "智能手机",
+          "spec": "星空灰 / 256GB",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "1299.00",
+          "totalPrice": "1299.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-05-01T10:00:00+08:00",
+      "paidAt": "2026-05-01T10:01:30+08:00",
+      "shippedAt": "2026-05-02T11:20:00+08:00",
+      "deliveredAt": null
+    },
+    {
+      "id": "ord_202604300019",
+      "orderNumber": "SO202604300019",
+      "shop": {
+        "id": "shop_002",
+        "name": "生活美学家居馆",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "REFUNDED",
+      "statusLabel": "退款完成",
+      "paymentStatus": "REFUNDED",
+      "fulfillmentStatus": "CANCELLED",
+      "customer": {
+        "id": "cust_10104",
+        "name": "范冰",
+        "email": "fanbing@example.com",
+        "phone": "17900179000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "云南省",
+        "city": "昆明市",
+        "district": "五华区",
+        "street": "人民中路 50 号",
+        "postalCode": "650021",
+        "recipient": "范冰",
+        "phone": "17900179000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "云南省",
+        "city": "昆明市",
+        "district": "盘龙区",
+        "street": "北京路 500 号",
+        "postalCode": "650051"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "99.00",
+        "discount": "0.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "99.00",
+        "paidAmount": "99.00"
+      },
+      "items": [
+        {
+          "productId": "prod_19001",
+          "sku": "SKU‑CUP‑GLS",
+          "name": "玻璃水杯",
+          "spec": "透明 / 玻璃",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "99.00",
+          "totalPrice": "99.00"
+        }
+      ],
+      "notes": "商品破损，已全额退款",
+      "createdAt": "2026-04-30T13:00:00+08:00",
+      "paidAt": "2026-04-30T13:01:00+08:00",
+      "shippedAt": "2026-05-01T09:00:00+08:00",
+      "deliveredAt": "2026-05-02T10:00:00+08:00"
+    },
+    {
+      "id": "ord_202604290020",
+      "orderNumber": "SO202604290020",
+      "shop": {
+        "id": "shop_014",
+        "name": "声浪音响专营店",
+        "logo": "https://placehold.co/80x80"
+      },
+      "status": "DELIVERED",
+      "statusLabel": "已送达",
+      "paymentStatus": "PAID",
+      "fulfillmentStatus": "DELIVERED",
+      "customer": {
+        "id": "cust_10105",
+        "name": "唐嫣",
+        "email": "tangyan@example.com",
+        "phone": "17800178000"
+      },
+      "shippingAddress": {
+        "country": "CN",
+        "province": "广西壮族自治区",
+        "city": "南宁市",
+        "district": "青秀区",
+        "street": "民族大道 100 号",
+        "postalCode": "530028",
+        "recipient": "唐嫣",
+        "phone": "17800178000"
+      },
+      "billingAddress": {
+        "country": "CN",
+        "province": "广西壮族自治区",
+        "city": "柳州市",
+        "district": "城中区",
+        "street": "解放南路 10 号",
+        "postalCode": "545001"
+      },
+      "amount": {
+        "currency": "CNY",
+        "subtotal": "888.00",
+        "discount": "88.00",
+        "shippingCost": "0.00",
+        "tax": "0.00",
+        "total": "800.00",
+        "paidAmount": "800.00"
+      },
+      "items": [
+        {
+          "productId": "prod_20001",
+          "sku": "SKU‑SPEAKER‑BLK",
+          "name": "蓝牙音箱",
+          "spec": "黑色 / 蓝牙",
+          "imageUrl": "https://placehold.co/300x300",
+          "quantity": 1,
+          "unitPrice": "888.00",
+          "totalPrice": "888.00"
+        }
+      ],
+      "notes": "",
+      "createdAt": "2026-04-29T15:20:00+08:00",
+      "paidAt": "2026-04-29T15:22:00+08:00",
+      "shippedAt": "2026-04-30T10:00:00+08:00",
+      "deliveredAt": "2026-05-01T18:30:00+08:00"
+    }
+  ]
+}

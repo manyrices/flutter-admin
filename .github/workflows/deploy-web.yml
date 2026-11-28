@@ -3,6 +3,9 @@ name: Deploy Flutter Web to GitHub Pages
 on:
   push:
     branches: [master]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,6 +21,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,12 +39,15 @@ jobs:
         run: flutter pub get
 
       - name: Build web
-        run: flutter build web --release --base-href /flutter-admin/
+        env:
+          # 仓库变量 API_BASE_URL 未设置时回落到本地后端，避免线上空地址
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'http://127.0.0.1:3000/api' }}
+        run: flutter build web --release --base-href /flutter-admin/ --dart-define=API_BASE_URL=$API_BASE_URL
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: frontend/build/web
 
   deploy:
     needs: build

@@ -32,23 +32,29 @@ class ApiException implements Exception {
 class Fetch {
   Fetch._();
 
-  static const String baseUrl = 'http://127.0.0.1:3000/api';
+  /// 编译时通过 `--dart-define=API_BASE_URL=...` 指定；默认指向本地后端。
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://127.0.0.1:3000/api',
+  );
 
   /// WebSocket 地址，由 [baseUrl] 推导（http -> ws，https -> wss）
   static String get wsBaseUrl => baseUrl.replaceFirst('http', 'ws');
 
-  static final Dio _dio = Dio(
-    BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 15),
-      sendTimeout: const Duration(seconds: 10),
-      responseType: ResponseType.json,
-    ),
-  )..interceptors.addAll([
-      _AuthInterceptor(),
-      // LogInterceptor(requestBody: true, responseBody: true),
-    ]);
+  static final Dio _dio =
+      Dio(
+          BaseOptions(
+            baseUrl: baseUrl,
+            connectTimeout: const Duration(seconds: 10),
+            receiveTimeout: const Duration(seconds: 15),
+            sendTimeout: const Duration(seconds: 10),
+            responseType: ResponseType.json,
+          ),
+        )
+        ..interceptors.addAll([
+          _AuthInterceptor(),
+          // LogInterceptor(requestBody: true, responseBody: true),
+        ]);
 
   /// 原始 Dio 实例，需要流、下载等特殊场景时使用
   static Dio get raw => _dio;
@@ -58,36 +64,40 @@ class Fetch {
     Map<String, dynamic>? query,
     Options? options,
     bool silent = false,
-  }) =>
-      _request<T>(() => _dio.get(path, queryParameters: query, options: options),
-          silent: silent);
+  }) => _request<T>(
+    () => _dio.get(path, queryParameters: query, options: options),
+    silent: silent,
+  );
   static Future<T?> post<T>(
     String path, {
     dynamic data,
     Map<String, dynamic>? query,
     Options? options,
     bool silent = false,
-  }) =>
-      _request<T>(() => _dio.post(path, data: data, queryParameters: query, options: options),
-          silent: silent);
+  }) => _request<T>(
+    () => _dio.post(path, data: data, queryParameters: query, options: options),
+    silent: silent,
+  );
 
   static Future<T?> put<T>(
     String path, {
     dynamic data,
     Options? options,
     bool silent = false,
-  }) =>
-      _request<T>(() => _dio.put(path, data: data, options: options),
-          silent: silent);
+  }) => _request<T>(
+    () => _dio.put(path, data: data, options: options),
+    silent: silent,
+  );
 
   static Future<T?> delete<T>(
     String path, {
     dynamic data,
     Options? options,
     bool silent = false,
-  }) =>
-      _request<T>(() => _dio.delete(path, data: data, options: options),
-          silent: silent);
+  }) => _request<T>(
+    () => _dio.delete(path, data: data, options: options),
+    silent: silent,
+  );
 
   static Future<T?> _request<T>(
     Future<Response> Function() call, {
@@ -134,8 +144,7 @@ class Fetch {
     final message = switch (e.type) {
       DioExceptionType.connectionTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout =>
-        '网络超时，请稍后重试',
+      DioExceptionType.receiveTimeout => '网络超时，请稍后重试',
       DioExceptionType.connectionError => '网络连接失败，请检查网络',
       DioExceptionType.cancel => '请求已取消',
       _ => '请求失败($status)',
@@ -150,7 +159,10 @@ class _AuthInterceptor extends Interceptor {
   static Future<void>? _blockFuture;
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     final token = AppStorage.getString(_tokenKey);
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
@@ -163,19 +175,18 @@ class _AuthInterceptor extends Interceptor {
     final context = appRouter.routerDelegate.navigatorKey.currentContext;
     if (context == null) return;
     try {
-    //??= 最适合三类场景：
-    // 懒初始化：_client ??= HttpClient()
-    // 缓存/记忆化：_cache ??= await load()
-    // 并发去重（single-flight）：_future ??= doWork().whenComplete(() => _future = null)
+      //??= 最适合三类场景：
+      // 懒初始化：_client ??= HttpClient()
+      // 缓存/记忆化：_cache ??= await load()
+      // 并发去重（single-flight）：_future ??= doWork().whenComplete(() => _future = null)
       _blockFuture ??= showSignDialog(context).whenComplete(() {
         _blockFuture = null;
       });
       await _blockFuture;
     } catch (e) {
-      handler.reject(DioException(
-        requestOptions: options,
-        error: ApiException(401, '未登录'),
-      ));
+      handler.reject(
+        DioException(requestOptions: options, error: ApiException(401, '未登录')),
+      );
     }
     if (isLogin.value) handler.next(options);
   }

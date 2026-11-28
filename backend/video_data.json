@@ -1,0 +1,13 @@
+[
+  "http://127.0.0.1:3000/api/videos/sea.mp4",
+  "http://127.0.0.1:3000/api/videos/16.9.mp4",
+  "http://127.0.0.1:3000/api/videos/animation.mp4",
+  "http://127.0.0.1:3000/api/videos/car.mp4",
+  "http://127.0.0.1:3000/api/videos/cat.mp4",
+  "http://127.0.0.1:3000/api/videos/city.mp4",
+  "http://127.0.0.1:3000/api/videos/forest.mp4",
+  "http://127.0.0.1:3000/api/videos/game.mp4",
+  "http://127.0.0.1:3000/api/videos/grassland.mp4",
+  "http://127.0.0.1:3000/api/videos/market.mp4",
+  "http://127.0.0.1:3000/api/videos/song.mp4"
+]

@@ -1,0 +1,251 @@
+{
+  "sessionId": "session_10086",
+  "conversation": {
+    "id": "conv_001",
+    "type": "single",
+    "title": "Alice",
+    "avatar": "https://picsum.photos/seed/alice/200/200",
+    "participants": [
+      {
+        "id": "user_me",
+        "name": "我",
+        "avatar": "https://picsum.photos/seed/me/200/200"
+      },
+      {
+        "id": "user_alice",
+        "name": "Alice",
+        "avatar": "https://picsum.photos/seed/alice/200/200"
+      }
+    ]
+  },
+  "currentUserId": "user_me",
+  "paging": {
+    "hasMoreHistory": true,
+    "oldestCursor": "cursor_20240517_0900",
+    "pageSize": 30
+  },
+  "messages": [
+    {
+      "id": "msg_0001",
+      "type": "date_header",
+      "timestamp": 1715990400000,
+      "payload": {
+        "label": "2024-05-18"
+      }
+    },
+    {
+      "id": "msg_0002",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1715990460000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "早上好呀，聊天模块的数据结构你设计得怎么样了？"
+      }
+    },
+    {
+      "id": "msg_0003",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1715990520000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "差不多了，我打算用 sealed class 来建模消息。"
+      }
+    },
+    {
+      "id": "msg_0004",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1715990580000,
+      "status": "read",
+      "replyToId": "msg_0003",
+      "payload": {
+        "text": "这个思路好，类型安全，渲染时 switch 分发也清晰。"
+      }
+    },
+    {
+      "id": "msg_0005",
+      "type": "image",
+      "senderId": "user_me",
+      "timestamp": 1715990640000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "url": "https://picsum.photos/seed/chatimg01/800/600",
+        "localPath": null,
+        "width": 800,
+        "height": 600,
+        "thumbUrl": "https://picsum.photos/seed/chatimg01/200/150"
+      }
+    },
+    {
+      "id": "msg_0006",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1715990700000,
+      "status": "read",
+      "replyToId": "msg_0005",
+      "payload": {
+        "text": "这张架构图很清晰，MessageBubble 里按类型分发就行。"
+      }
+    },
+    {
+      "id": "msg_0007",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1715990760000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "对了，日期分隔和消息间隔提示你打算怎么处理？"
+      }
+    },
+    {
+      "id": "msg_0008",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1715990820000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "日期分隔单独作为一个列表项类型，和时间戳一样由原始消息派生。"
+      }
+    },
+    {
+      "id": "msg_0009",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1715990880000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "间隔超过 5 分钟才显示时间，避免太啰嗦。"
+      }
+    },
+    {
+      "id": "msg_0010",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1715990940000,
+      "status": "sending",
+      "replyToId": null,
+      "payload": {
+        "text": "这个方案我这边可以推进。"
+      }
+    },
+    {
+      "id": "msg_0011",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1715991000000,
+      "status": "failed",
+      "replyToId": null,
+      "payload": {
+        "text": "顺便问一下分页的游标怎么设计？"
+      }
+    },
+    {
+      "id": "msg_0012",
+      "type": "system",
+      "senderId": "system",
+      "timestamp": 1715991060000,
+      "status": "sent",
+      "payload": {
+        "text": "你撤回了一条消息"
+      }
+    },
+    {
+      "id": "msg_0013",
+      "type": "date_header",
+      "timestamp": 1716076800000,
+      "payload": {
+        "label": "2024-05-19"
+      }
+    },
+    {
+      "id": "msg_0014",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1716076860000,
+      "status": "read",
+      "replyToId": "msg_0011",
+      "payload": {
+        "text": "游标用 oldestCursor，服务端返回 hasMoreHistory 就行。"
+      }
+    },
+    {
+      "id": "msg_0015",
+      "type": "image",
+      "senderId": "user_alice",
+      "timestamp": 1716076920000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "url": "https://picsum.photos/seed/chatimg02/600/800",
+        "localPath": null,
+        "width": 600,
+        "height": 800,
+        "thumbUrl": "https://picsum.photos/seed/chatimg02/150/200"
+      }
+    },
+    {
+      "id": "msg_0016",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1716076980000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "text": "对，这样向上滚动触底就能加载更早的消息了。"
+      }
+    },
+    {
+      "id": "msg_0017",
+      "type": "emoji",
+      "senderId": "user_alice",
+      "timestamp": 1716077040000,
+      "status": "read",
+      "replyToId": null,
+      "payload": {
+        "code": "👍",
+        "label": "[赞]"
+      }
+    },
+    {
+      "id": "msg_0018",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1716077100000,
+      "status": "delivered",
+      "replyToId": null,
+      "payload": {
+        "text": "那 ListView 的 key 就用消息 id，避免重建。"
+      }
+    },
+    {
+      "id": "msg_0019",
+      "type": "text",
+      "senderId": "user_alice",
+      "timestamp": 1716077160000,
+      "status": "read",
+      "replyToId": "msg_0018",
+      "payload": {
+        "text": "没错，日期分隔符的 key 用日期字符串就行。"
+      }
+    },
+    {
+      "id": "msg_0020",
+      "type": "text",
+      "senderId": "user_me",
+      "timestamp": 1716077220000,
+      "status": "read",
+      "replyToId": "msg_0019",
+      "payload": {
+        "text": "好，那今天的讨论就先到这里。"
+      }
+    }
+  ]
+}
