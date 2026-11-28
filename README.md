@@ -39,7 +39,20 @@ flutter run -d chrome --dart-define=API_BASE_URL=https://your-api.example.com/ap
   <https://manyrices.github.io/flutter-admin/>（workflow 见
   [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml)）。
   线上 API 地址来自仓库变量 `API_BASE_URL`；修改后手动触发一次 workflow。
-- **后端**：用 [Render](https://render.com) 按 [`render.yaml`](render.yaml) 创建
-  Web Service（免费层，`rootDir: backend`，已设置 `HOST=0.0.0.0`）。
-  部署完成后把服务地址（形如 `https://flutter-admin-api.onrender.com/api`）
-  写入仓库变量 `API_BASE_URL`，再重新部署前端。
+- **后端**：部署在腾讯云 CloudBase 云托管（容器型），构建文件为
+  [`backend/Dockerfile`](backend/Dockerfile)，服务配置见
+  [`backend/cloudbaserc.json`](backend/cloudbaserc.json)。
+  线上地址：`https://flutter-admin-api-356133-9-1258323932.sh.run.tcloudbase.com`
+  （REST 在 `/api` 下，WebSocket 为 `wss://…/api/chat/ws` 和 `wss://…/api/live/ws`）。
+  重新部署：
+
+  ```bash
+  cd backend
+  tcb cloudrun deploy --port 8080 --min-num 0 --max-num 1 \
+    --open-access-types PUBLIC \
+    --env-params '{"HOST":"0.0.0.0","MOCK_QUIET":"1"}' --force --wait
+  ```
+
+- **前端调用线上 API**：把后端地址加 `/api` 写入仓库变量 `API_BASE_URL`，
+  再手动触发 `Deploy Flutter Web to GitHub Pages` workflow（或推送 `frontend/`
+  下的改动）。workflow 会通过 `--dart-define` 把地址编译进 Web 产物。

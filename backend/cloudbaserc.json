@@ -1,0 +1,7 @@
+{
+  "envId": "sexual-penguin-d3gicnrld6bb9c004",
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "cloudrun": {
+    "name": "flutter-admin-api"
+  }
+}
