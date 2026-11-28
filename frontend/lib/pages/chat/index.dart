@@ -35,8 +35,10 @@ class _ChatPageState extends State<ChatPage> {
     final colorScheme = ShadTheme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(5),
-        color: colorScheme.secondary,
+        borderRadius: BorderRadius.circular(12),
+        // 半透明表面，让背景的主题光晕能隐约透出来
+        color: colorScheme.secondary.withValues(alpha: 0.55),
+        border: Border.all(color: colorScheme.border.withValues(alpha: 0.7)),
       ),
       child: FutureBuilder<List<UserInfo>>(
         future: _userInfoList,

@@ -84,6 +84,7 @@ class _FollowWebList extends StatelessWidget {
       builder: (context, value, child) {
         return GridView.builder(
           primary: false,
+          padding: const EdgeInsets.all(10),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             crossAxisSpacing: 10,

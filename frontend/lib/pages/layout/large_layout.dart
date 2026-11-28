@@ -2,6 +2,7 @@ import 'package:admin/config/store.dart';
 import 'package:admin/pages/layout/left_nav.dart';
 import 'package:admin/pages/chat/index.dart';
 import 'package:flutter/material.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 class LargeLayout extends StatefulWidget {
   const LargeLayout({super.key, required this.child});
@@ -16,12 +17,27 @@ class _LargeLayoutState extends State<LargeLayout> {
   Widget build(BuildContext context) {
     final totalWidth = MediaQuery.sizeOf(context).width;
     final panelWidth = totalWidth * 0.2;
+    final colorTheme = ShadTheme.of(context).colorScheme;
     return ValueListenableBuilder<bool>(
       valueListenable: layoutExpanded,
       builder: (context, expanded, _) {
         return Row(
           children: [
-            SizedBox(width: totalWidth * 0.15, child: leftNav()),
+            // 侧栏做成半透明玻璃，透出一点背景光晕，和整屏主题联动
+            SizedBox(
+              width: totalWidth * 0.15,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colorTheme.background.withValues(alpha: 0.45),
+                  border: Border(
+                    right: BorderSide(
+                      color: colorTheme.border.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ),
+                child: leftNav(),
+              ),
+            ),
             Expanded(child: widget.child),
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),

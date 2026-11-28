@@ -1,6 +1,8 @@
 import 'package:admin/config/config.dart';
 import 'package:admin/config/store.dart';
+import 'package:admin/config/theme.dart';
 import 'package:admin/widget/context_menu.dart';
+import 'package:admin/widget/theme_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -50,33 +52,72 @@ class BoltMenu extends StatelessWidget {
     return ContextMenu(
       entries: [
         ContextMenuEntry(
-          label: '主题设置',
+          label: '明暗主题',
+          selectedBackgroundColor: Colors.transparent,
+          trailing: const ThemeToggle(compact: true),
+        ),
+        ContextMenuEntry(
+          label: '主题色',
           selectedBackgroundColor: Colors.transparent,
           trailing: Consumer(
             builder: (context, ref, _) {
-              final mode = ref.watch(themeModeProvider);
+              final current = ref.watch(appAccentProvider);
+              final brightness = Theme.of(context).brightness;
               final colorTheme = ShadTheme.of(context).colorScheme;
               return Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  ShadIconButton.ghost(
-                    icon: const Icon(LucideIcons.sun, size: 18,),
-                    backgroundColor: mode == ThemeMode.light ? colorTheme.border: null,
-                    onPressed: () {
-                      if (mode == ThemeMode.light) return;
-                      ref.read(themeModeProvider.notifier).state = ThemeMode.light;
-                    },
-                  ),
-                  ShadIconButton.ghost(
-                    icon: const Icon(LucideIcons.moon, size: 18,),
-                    backgroundColor: mode == ThemeMode.dark ? colorTheme.border: null,
-                    onPressed: () {
-                      if (mode == ThemeMode.dark) return;
-                      ref.read(themeModeProvider.notifier).state = ThemeMode.dark;
-                    },
-                  ),
+                  for (final accent in AppAccent.values)
+                    Tooltip(
+                      message: accent.label,
+                      waitDuration: const Duration(milliseconds: 300),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => ref
+                              .read(appAccentProvider.notifier)
+                              .setAccent(accent),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
+                            width: 16,
+                            height: 16,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  accent.primary(brightness),
+                                  accent.mesh[0],
+                                ],
+                              ),
+                              border: Border.all(
+                                color: accent == current
+                                    ? colorTheme.foreground
+                                    : colorTheme.border,
+                                width: accent == current ? 2 : 1,
+                              ),
+                              boxShadow: accent == current
+                                  ? [
+                                      BoxShadow(
+                                        color: accent
+                                            .primary(brightness)
+                                            .withValues(alpha: 0.45),
+                                        blurRadius: 8,
+                                        spreadRadius: 1,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               );
-            }
+            },
           ),
         ),
         ContextMenuEntry(

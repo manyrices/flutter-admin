@@ -24,7 +24,10 @@ class OrderPage extends StatelessWidget {
           ),
           body: Container(
             padding: EdgeInsets.all(10),
-            decoration: BoxDecoration(color: colorTheme.secondary),
+            // 半透明而不是整块实色，卡片浮在主题光晕上更有层次
+            decoration: BoxDecoration(
+              color: colorTheme.secondary.withValues(alpha: 0.35),
+            ),
             child: OrderList(),
           ),
         );

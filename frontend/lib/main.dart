@@ -3,10 +3,12 @@ import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
 import 'package:admin/config/store.dart';
 import 'package:admin/config/theme.dart';
+import 'package:admin/widget/app_backdrop.dart';
 import 'package:admin/widget/live_seek_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
+
 void main() async {
   // runApp 之前要读 asset（Mock.enable 里的 rootBundle），必须先把 binding 建起来
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,26 +31,31 @@ class MainApp extends StatelessWidget {
       child: Consumer(
         builder: (context, ref, child) {
           final mode = ref.watch(themeModeProvider);
+          final accent = ref.watch(appAccentProvider);
           return ShadApp.router(
             title: 'Chit Admin',
             themeMode: mode,
-            theme: ShadThemeData(
+            theme: buildShadTheme(
               brightness: Brightness.light,
-              colorScheme: const ShadSlateColorScheme.light(),
+              accent: accent,
             ),
-            darkTheme: ShadThemeData(
+            darkTheme: buildShadTheme(
               brightness: Brightness.dark,
-              colorScheme: const ShadSlateColorScheme.dark(
-                background: Color.fromARGB(255, 25, 27, 36)
-              ),
+              accent: accent,
             ),
-            // ShadThemeData 放不下自定义颜色，这里把 BannerTheme 挂到 Material 主题上
-            materialThemeBuilder: (context, theme) => theme.copyWith(
-              extensions: [BannerTheme.forBrightness(theme.brightness)],
-            ),
+            // shadcn 主题色切换用一条柔和的缓动曲线，默认的线性太生硬
+            themeCurve: Curves.easeOutCubic,
+            // 底色由静态主题渐变绘制，这里放透明，背景才能透出来
+            backgroundColor: Colors.transparent,
+            builder: (context, child) =>
+                AppBackdrop(child: child ?? const SizedBox.expand()),
+            // ShadThemeData 放不下自定义颜色，Material 这一层单独对齐配色，
+            // 并把 BannerTheme / AppSurfaceTheme 挂上去
+            materialThemeBuilder: (context, theme) =>
+                applyAppMaterialTheme(theme, accent),
             routerConfig: appRouter,
           );
-        }
+        },
       ),
     );
   }

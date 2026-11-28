@@ -1,5 +1,6 @@
 import 'package:admin/config/config.dart';
 import 'package:admin/widget/popover.dart';
+import 'package:admin/widget/theme_toggle.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -81,7 +82,12 @@ class LeftBtn extends StatelessWidget {
   }
 }
 
-const bottomList = [BoltPopover(), DashboardPopover(), QuestionPopover()];
+const bottomList = [
+  ThemeToggle(),
+  BoltPopover(),
+  DashboardPopover(),
+  QuestionPopover(),
+];
 
 Widget bottomNav(BoxConstraints constraints) {
   return Builder(
