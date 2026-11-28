@@ -467,7 +467,11 @@ npm test
 
 测试覆盖分页搜索、游标翻页、消息写入与重置、已读、错误模拟、CORS 和参数校验。
 
-## 部署（免费方案）
+## 部署
+
+> 本仓库当前实际部署在**腾讯云 CloudBase 云托管（容器型）**，容器配置见
+> [`Dockerfile`](Dockerfile)，部署命令和服务地址见根目录
+> [`README.md`](../README.md)。下面的 Render 方案保留作为备选。
 
 这个服务需要「长期运行的进程 + WebSocket」，不能用 Vercel / Netlify 这类纯 Serverless 函数（它们不支持任意路径的 WebSocket 升级和长连接）。推荐 **Render 免费 Web Service**：无需信用卡，自带 HTTPS/WSS。
 
