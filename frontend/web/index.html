@@ -14,7 +14,7 @@
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
   -->
-  <base href="$FLUTTER_BASE_HREF">
+  <base href="/flutter-admin/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
@@ -31,8 +31,125 @@
 
   <title>admin</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f9fbff;
+    }
+
+    /* Flutter 引擎加载期间的启动屏，首帧渲染后淡出 */
+    #app-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: linear-gradient(135deg, #f9fbff 0%, #edf1f9 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+        "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+
+    #app-loading.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #app-loading .app-loading__logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+      animation: app-loading-pulse 1.8s ease-in-out infinite;
+    }
+
+    #app-loading .app-loading__name {
+      margin-top: -6px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: #0b1220;
+    }
+
+    #app-loading .app-loading__spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(99, 102, 241, .18);
+      border-top-color: #6366f1;
+      animation: app-loading-spin .9s linear infinite;
+    }
+
+    #app-loading .app-loading__tip {
+      font-size: 13px;
+      line-height: 1.6;
+      letter-spacing: .02em;
+      color: #5a6478;
+    }
+
+    @keyframes app-loading-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes app-loading-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background: #14171f;
+      }
+      #app-loading {
+        background: linear-gradient(135deg, #1a1e2a 0%, #10131b 100%);
+      }
+      #app-loading .app-loading__name { color: #e9edf5; }
+      #app-loading .app-loading__tip { color: #97a1b6; }
+      #app-loading .app-loading__spinner {
+        border-color: rgba(129, 140, 248, .2);
+        border-top-color: #818cf8;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #app-loading .app-loading__logo,
+      #app-loading .app-loading__spinner {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div id="app-loading" role="status" aria-live="polite">
+    <img class="app-loading__logo" src="assets/assets/logo.png" alt="Chit Admin">
+    <div class="app-loading__name">Chit Admin</div>
+    <div class="app-loading__spinner" aria-hidden="true"></div>
+    <div class="app-loading__tip" id="app-loading-tip">正在加载…</div>
+  </div>
+
+  <script>
+    // Flutter 渲染出首帧后隐藏启动屏；加载异常时给出提示
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('app-loading');
+      if (!el) return;
+      el.classList.add('is-hidden');
+      setTimeout(function () {
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }, 400);
+    });
+
+    setTimeout(function () {
+      var tip = document.getElementById('app-loading-tip');
+      if (tip) tip.textContent = '加载时间较长，请检查网络后刷新页面';
+    }, 20000);
+  </script>
+
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
