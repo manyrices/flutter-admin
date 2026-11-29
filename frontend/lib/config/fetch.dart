@@ -45,9 +45,10 @@ class Fetch {
       Dio(
           BaseOptions(
             baseUrl: baseUrl,
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 15),
-            sendTimeout: const Duration(seconds: 10),
+            // 云托管缩容到 0 后，首个请求需要唤醒实例，给足冷启动时间
+            connectTimeout: const Duration(seconds: 20),
+            receiveTimeout: const Duration(seconds: 30),
+            sendTimeout: const Duration(seconds: 20),
             responseType: ResponseType.json,
           ),
         )
@@ -55,6 +56,42 @@ class Fetch {
           _AuthInterceptor(),
           // LogInterceptor(requestBody: true, responseBody: true),
         ]);
+
+  /// 重新请求次数上限（含首次请求）与退避间隔
+  static const int _maxAttempts = 3;
+  static const List<Duration> _retryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 3),
+  ];
+
+  /// 预热用的独立客户端：不挂登录拦截器，启动时静默探活，
+  /// 把云托管冷启动的几秒到几十秒藏在页面加载阶段。
+  static final Dio _warmupDio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 20),
+      receiveTimeout: const Duration(seconds: 20),
+      responseType: ResponseType.plain,
+    ),
+  );
+
+  static Future<void>? _warmupFuture;
+
+  /// 启动时调用一次即可；重复调用复用同一个 Future。
+  static Future<void> warmUp() => _warmupFuture ??= _doWarmUp();
+
+  static Future<void> _doWarmUp() async {
+    final deadline = DateTime.now().add(const Duration(seconds: 60));
+    while (DateTime.now().isBefore(deadline)) {
+      try {
+        final res = await _warmupDio.get<dynamic>('/unread/count');
+        if (res.statusCode == 200) return;
+      } catch (_) {
+        // 冷启动期间连接超时/503 都是预期内，继续重试
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+  }
 
   /// 原始 Dio 实例，需要流、下载等特殊场景时使用
   static Dio get raw => _dio;
@@ -67,6 +104,7 @@ class Fetch {
   }) => _request<T>(
     () => _dio.get(path, queryParameters: query, options: options),
     silent: silent,
+    idempotent: true,
   );
   static Future<T?> post<T>(
     String path, {
@@ -102,24 +140,50 @@ class Fetch {
   static Future<T?> _request<T>(
     Future<Response> Function() call, {
     bool silent = false,
+    bool idempotent = false,
   }) async {
-    try {
-      final res = await call();
-      final result = _unwrap<T>(res.data);
-      if (!result.success) {
-        throw ApiException(result.code, result.message);
+    for (var attempt = 0; ; attempt++) {
+      try {
+        final res = await call();
+        final result = _unwrap<T>(res.data);
+        if (!result.success) {
+          throw ApiException(result.code, result.message);
+        }
+        return result.data;
+      } on ApiException catch (e) {
+        if (!silent) Message.error(e.message);
+        rethrow;
+      } on DioException catch (e) {
+        // 冷启动/网关未就绪时自动重试，避免首次访问直接失败。
+        // 非幂等请求只在“连接都没建立”时重试，防止重复提交。
+        if (attempt < _maxAttempts - 1 && _shouldRetry(e, idempotent)) {
+          await Future<void>.delayed(_retryDelays[attempt]);
+          continue;
+        }
+        final apiError = _toApiException(e);
+        if (!silent) Message.error(apiError.message);
+        throw apiError;
+      } catch (error) {
+        if (!silent) Message.error('请求异常: $error');
+        throw ApiException(-1, error.toString());
       }
-      return result.data;
-    } on ApiException catch (e) {
-      if (!silent) Message.error(e.message);
-      rethrow;
-    } on DioException catch (e) {
-      final apiError = _toApiException(e);
-      if (!silent) Message.error(apiError.message);
-      throw apiError;
-    } catch (error) {
-      if (!silent) Message.error('请求异常: $error');
-      throw ApiException(-1, error.toString());
+    }
+  }
+
+  /// 这些错误代表请求还没被后端处理，重试是安全的。
+  static bool _shouldRetry(DioException e, bool idempotent) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.connectionError:
+        return true;
+      case DioExceptionType.receiveTimeout:
+        return idempotent;
+      case DioExceptionType.badResponse:
+        final status = e.response?.statusCode ?? 0;
+        // 502/503/504 通常是网关在实例启动期间的临时响应
+        return status == 502 || status == 503 || status == 504;
+      default:
+        return false;
     }
   }
 

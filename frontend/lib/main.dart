@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:admin/config/fetch.dart';
 import 'package:admin/config/mock/mock.dart';
 import 'package:admin/config/routes.dart';
 import 'package:admin/config/storage.dart';
@@ -19,6 +22,8 @@ void main() async {
   await AppStorage.init();
   // 本地假数据，只在 kDebugMode 下生效，release 包里是空操作
   Mock.disable();
+  // 云托管缩容到 0 时，启动阶段先静默预热，用户首屏操作时实例通常已就绪
+  unawaited(Fetch.warmUp());
   runApp(const MainApp());
 }
 
@@ -35,10 +40,7 @@ class MainApp extends StatelessWidget {
           return ShadApp.router(
             title: 'Chit Admin',
             themeMode: mode,
-            theme: buildShadTheme(
-              brightness: Brightness.light,
-              accent: accent,
-            ),
+            theme: buildShadTheme(brightness: Brightness.light, accent: accent),
             darkTheme: buildShadTheme(
               brightness: Brightness.dark,
               accent: accent,
