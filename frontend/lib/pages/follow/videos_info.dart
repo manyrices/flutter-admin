@@ -56,10 +56,12 @@ class VideoScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorTheme = ShadTheme.of(context).colorScheme;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
+            backgroundColor: colorTheme.background,
             pinned: true,
             expandedHeight: 200,
             flexibleSpace: Builder(
@@ -99,7 +101,10 @@ class VideoScaffold extends StatelessWidget {
             ),
           ),
           SliverToBoxAdapter(
-            child: Padding(
+            child: Container(
+              decoration: BoxDecoration(
+                color: colorTheme.background,
+              ),
               padding: const EdgeInsets.all(8.0),
               child: LayoutGrid(
                 areas: '''
@@ -206,88 +211,92 @@ class _VideosInfoState extends State<VideosInfo> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<Video>>(
-      valueListenable: _videoList,
-      builder: (context, value, child) {
-        if (value.isEmpty) {
-          // 空状态：CustomScrollView 的 slivers 只接受 sliver，
-          // 所以用 SliverFillRemaining 承载普通的 box 组件。
-          return SliverFillRemaining(
-            hasScrollBody: false,
-            child: FeedPlaceholder(text: '暂无内容', onRetry: _fetchData),
-          );
-        }
-        return SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 3,
-              mainAxisSpacing: 3,
-              childAspectRatio: 0.8,
-            ),
-            delegate: SliverChildBuilderDelegate((context, index) {
-              if (index == value.length) {
-                return widgetForLoad();
-              }
-              final item = value[index];
-              final colorScheme = ShadTheme.of(context).colorScheme;
-              final likeCount = item.likeCount.formatCount;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.network(
-                    item.cover ?? '',
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => ColoredBox(
-                      color: colorScheme.muted,
-                      child: Icon(
-                        LucideIcons.imageOff,
-                        color: colorScheme.mutedForeground,
+    final colorTheme = ShadTheme.of(context).colorScheme;
+    return DecoratedSliver(
+      decoration: BoxDecoration(color: colorTheme.background),
+      sliver: ValueListenableBuilder<List<Video>>(
+        valueListenable: _videoList,
+        builder: (context, value, child) {
+          if (value.isEmpty) {
+            // 空状态：CustomScrollView 的 slivers 只接受 sliver，
+            // 所以用 SliverFillRemaining 承载普通的 box 组件。
+            return SliverFillRemaining(
+              hasScrollBody: false,
+              child: FeedPlaceholder(text: '暂无内容', onRetry: _fetchData),
+            );
+          }
+          return SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 3,
+                mainAxisSpacing: 3,
+                childAspectRatio: 0.8,
+              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                if (index == value.length) {
+                  return widgetForLoad();
+                }
+                final item = value[index];
+                final colorScheme = ShadTheme.of(context).colorScheme;
+                final likeCount = item.likeCount.formatCount;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(
+                      item.cover ?? '',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => ColoredBox(
+                        color: colorScheme.muted,
+                        child: Icon(
+                          LucideIcons.imageOff,
+                          color: colorScheme.mutedForeground,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: 4,
-                    bottom: 4,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(120),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            LucideIcons.heart,
-                            size: 12,
-                            color: Colors.white,
-                          ),
-                          if (likeCount != '0') ...[
-                            const SizedBox(width: 2),
-                            Text(
-                              likeCount,
-                              style: const TextStyle(
-                                fontSize: 10,
-                                height: 1,
-                                color: Colors.white,
-                              ),
+                    Positioned(
+                      left: 4,
+                      bottom: 4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withAlpha(120),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              LucideIcons.heart,
+                              size: 12,
+                              color: Colors.white,
                             ),
+                            if (likeCount != '0') ...[
+                              const SizedBox(width: 2),
+                              Text(
+                                likeCount,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  height: 1,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            }, childCount: value.length + 1),
-          ),
-        );
-      },
+                  ],
+                );
+              }, childCount: value.length + 1),
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -198,7 +198,7 @@ class OrderElement {
       createdAt: createdAt ?? this.createdAt,
       paidAt: paidAt ?? this.paidAt,
       shippedAt: shippedAt ?? this.shippedAt,
-      deliveredAt: deliveredAt ?? this.deliveredAt,
+      deliveredAt: deliveredAt ?? deliveredAt,
     );
   }
 

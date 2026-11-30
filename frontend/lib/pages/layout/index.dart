@@ -22,16 +22,16 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
     // 不能用 AnimatedSwitcher/KeyedSubtree 做转场：路径变化时新旧 Navigator 会
     // 同时留在树里，触发 "Duplicate GlobalKey detected in widget tree"。
     // 因此只对同一个子树做淡入 + 轻微上浮。
-    final animatedChild = _PageTransition(path: path, child: widget.child);
+    // final animatedChild = _PageTransition(path: path, child: widget.child);
 
     return Material(
       type: MaterialType.transparency,
       child: ShadResponsiveBuilder(
         builder: (context, breakpoint) {
           if (breakpoint >= ShadTheme.of(context).breakpoints.sm) {
-            return LargeLayout(child: animatedChild);
+            return LargeLayout(child: widget.child);
           } else {
-            return PhoneLayout(child: animatedChild);
+            return PhoneLayout(child: widget.child);
           }
         },
       ),
